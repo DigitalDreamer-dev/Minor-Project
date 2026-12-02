@@ -18,6 +18,7 @@ namespace PGHostelLocator
 
             if (string.IsNullOrWhiteSpace(email) ||
                 string.IsNullOrWhiteSpace(password))
+
             {
                 MessageBox.Show("Please enter email and password.");
                 return;

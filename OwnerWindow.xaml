@@ -18,6 +18,7 @@
         <!-- LEFT SIDEBAR -->
         <Border Grid.Column="0"
                 Background="#233B65">
+			
 
             <StackPanel Margin="20">
 

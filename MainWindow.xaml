@@ -21,6 +21,7 @@
             </Border.Background>
 
 
+			
             <StackPanel VerticalAlignment="Center" Margin="0,-300,0,0">
 
                 <TextBlock Text="PG &amp; HOSTEL"
