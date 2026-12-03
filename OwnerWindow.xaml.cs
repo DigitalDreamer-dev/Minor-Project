@@ -41,7 +41,8 @@ namespace PGHostelLocator
                     AvailableRooms = 4,
                     FacilitiesSummary = "Wi-Fi • Meals • Power Backup • CCTV",
                     OwnerName = "Rajesh Sharma",
-                    OwnerPhone = "+91 98390 45120"
+                    OwnerPhone = "+91 98390 45120",
+                    RoomSizeSqFt = 180
                 },
                 new PropertyItem
                 {
@@ -57,7 +58,8 @@ namespace PGHostelLocator
                     AvailableRooms = 2,
                     FacilitiesSummary = "Wi-Fi • Meals • Laundry • Power Backup • CCTV",
                     OwnerName = "Rajesh Sharma",
-                    OwnerPhone = "+91 98390 45120"
+                    OwnerPhone = "+91 98390 45120",
+                    RoomSizeSqFt = 150
                 },
                 new PropertyItem
                 {
@@ -73,7 +75,8 @@ namespace PGHostelLocator
                     AvailableRooms = 0,
                     FacilitiesSummary = "Wi-Fi • Parking • Power Backup",
                     OwnerName = "Rajesh Sharma",
-                    OwnerPhone = "+91 98390 45120"
+                    OwnerPhone = "+91 98390 45120",
+                    RoomSizeSqFt = 120
                 }
             };
 

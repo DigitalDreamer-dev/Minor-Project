@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
 namespace PGHostelLocator
@@ -9,15 +10,17 @@ namespace PGHostelLocator
         private string _name;
         private string _locality;
         private string _address;
-        private string _propertyType; // "Boys PG", "Girls PG", "Co-ed Hostel"
-        private string _roomType;     // "Single", "Double", "Triple"
-        private string _acType;       // "AC", "Non-AC", "AC & Non-AC"
+        private string _propertyType;
+        private string _roomType;
+        private string _acType;
+        private int _roomSizeSqFt;
         private decimal _monthlyRent;
         private int _totalRooms;
         private int _availableRooms;
         private string _facilitiesSummary;
         private string _ownerName;
         private string _ownerPhone;
+        private List<string> _imagePaths = new List<string>();
 
         public int PropertyId { get; set; }
         public string Name { get => _name; set { _name = value; OnPropertyChanged(); } }
@@ -26,17 +29,48 @@ namespace PGHostelLocator
         public string PropertyType { get => _propertyType; set { _propertyType = value; OnPropertyChanged(); OnPropertyChanged(nameof(CategoryTag)); } }
         public string RoomType { get => _roomType; set { _roomType = value; OnPropertyChanged(); } }
         public string AcType { get => _acType; set { _acType = value; OnPropertyChanged(); } }
+
+        public int RoomSizeSqFt
+        {
+            get => _roomSizeSqFt;
+            set { _roomSizeSqFt = value; OnPropertyChanged(); OnPropertyChanged(nameof(FormattedRoomSize)); }
+        }
+
         public decimal MonthlyRent { get => _monthlyRent; set { _monthlyRent = value; OnPropertyChanged(); OnPropertyChanged(nameof(FormattedRent)); } }
         public int TotalRooms { get => _totalRooms; set { _totalRooms = value; OnPropertyChanged(); } }
-        public int AvailableRooms { get => _availableRooms; set { _availableRooms = value; OnPropertyChanged(); OnPropertyChanged(nameof(AvailabilityText)); OnPropertyChanged(nameof(IsVacant)); } }
+
+        public int AvailableRooms
+        {
+            get => _availableRooms;
+            set { _availableRooms = value; OnPropertyChanged(); OnPropertyChanged(nameof(AvailabilityText)); OnPropertyChanged(nameof(IsVacant)); }
+        }
+
         public string FacilitiesSummary { get => _facilitiesSummary; set { _facilitiesSummary = value; OnPropertyChanged(); } }
         public string OwnerName { get => _ownerName; set { _ownerName = value; OnPropertyChanged(); } }
         public string OwnerPhone { get => _ownerPhone; set { _ownerPhone = value; OnPropertyChanged(); } }
 
+        public List<string> ImagePaths
+        {
+            get => _imagePaths;
+            set
+            {
+                _imagePaths = value ?? new List<string>();
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(PrimaryImagePath));
+                OnPropertyChanged(nameof(HasPrimaryImage));
+                OnPropertyChanged(nameof(PhotoCountBadge));
+            }
+        }
+
         public string CategoryTag => PropertyType != null && PropertyType.Contains("Hostel") ? "HOSTEL" : "PG";
         public string FormattedRent => $"₹{MonthlyRent:N0}/mo";
+        public string FormattedRoomSize => $"{RoomSizeSqFt} sq. ft.";
         public bool IsVacant => AvailableRooms > 0;
         public string AvailabilityText => AvailableRooms > 0 ? $"{AvailableRooms} of {TotalRooms} Rooms Vacant" : "Full (0 Vacant)";
+
+        public string PrimaryImagePath => ImagePaths != null && ImagePaths.Count > 0 ? ImagePaths.First() : null;
+        public bool HasPrimaryImage => !string.IsNullOrEmpty(PrimaryImagePath);
+        public string PhotoCountBadge => ImagePaths != null && ImagePaths.Count > 0 ? $"{ImagePaths.Count} Photos" : "No Photos";
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string prop = null)
@@ -45,7 +79,7 @@ namespace PGHostelLocator
 
     public class BookingRequestItem : INotifyPropertyChanged
     {
-        private string _status; // "Pending", "Approved", "Rejected"
+        private string _status;
 
         public int RequestId { get; set; }
         public string StudentName { get; set; }

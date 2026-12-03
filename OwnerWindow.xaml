@@ -189,9 +189,7 @@
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="26,22,26,26">
 
-                <!-- ========================================================= -->
-                <!-- VIEW 1: DASHBOARD & MY PROPERTIES VIEW                    -->
-                <!-- ========================================================= -->
+                <!-- VIEW 1: DASHBOARD & MY PROPERTIES VIEW -->
                 <StackPanel x:Name="ViewDashboardSection" Visibility="Visible">
 
                     <!-- Top Search & Filter Pill Card -->
@@ -221,7 +219,7 @@
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                        <TextBox x:Name="TxtSearchProperty" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="#14284B" FontSize="13" VerticalContentAlignment="Center" TextChanged="FilterControls_Changed" Tag="Search property name or locality..."/>
+                                        <TextBox x:Name="TxtSearchProperty" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="#14284B" FontSize="13" VerticalContentAlignment="Center" TextChanged="FilterControls_Changed"/>
                                     </Grid>
                                 </Border>
 
@@ -332,7 +330,7 @@
                             <ItemsControl x:Name="PropertiesItemsControl">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="White" CornerRadius="22" Padding="20" Margin="0,0,0,14" Effect="{StaticResource CardShadow}">
+                                        <Border Background="White" CornerRadius="22" Padding="18" Margin="0,0,0,14" Effect="{StaticResource CardShadow}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
@@ -340,12 +338,20 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
 
-                                                <!-- Left Icon Badge -->
-                                                <Border Width="58" Height="58" CornerRadius="18" Background="#EBF1F8" Margin="0,0,16,0" VerticalAlignment="Center">
-                                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                        <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="#2563EB" HorizontalAlignment="Center"/>
-                                                        <TextBlock Text="{Binding CategoryTag}" FontSize="9" FontWeight="Bold" Foreground="#14284B" HorizontalAlignment="Center" Margin="0,2,0,0"/>
-                                                    </StackPanel>
+                                                <!-- Left Photo Thumbnail / Default Icon Badge -->
+                                                <Border Width="86" Height="86" CornerRadius="16" Background="#EBF1F8" Margin="0,0,16,0" ClipToBounds="True" VerticalAlignment="Center">
+                                                    <Grid>
+                                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="#2563EB" HorizontalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding CategoryTag}" FontSize="9" FontWeight="Bold" Foreground="#14284B" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                                        </StackPanel>
+
+                                                        <Image Source="{Binding PrimaryImagePath}" Stretch="UniformToFill" Visibility="{Binding HasPrimaryImage, Converter={StaticResource BoolToVis}}"/>
+
+                                                        <Border Background="#CC14284B" VerticalAlignment="Bottom" Padding="4,2">
+                                                            <TextBlock Text="{Binding PhotoCountBadge}" Foreground="White" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                                        </Border>
+                                                    </Grid>
                                                 </Border>
 
                                                 <!-- Middle Info -->
@@ -355,9 +361,12 @@
                                                         <Border Background="#DBEAFE" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding PropertyType}" FontSize="10" FontWeight="Bold" Foreground="#1D4ED8"/>
                                                         </Border>
+                                                        <Border Background="#E0F2FE" CornerRadius="10" Padding="8,2" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding FormattedRoomSize}" FontSize="10" FontWeight="Bold" Foreground="#0369A1"/>
+                                                        </Border>
                                                     </StackPanel>
 
-                                                    <TextBlock FontSize="12" Foreground="#64748B" Margin="0,4,0,0">
+                                                    <TextBlock FontSize="12" Foreground="#64748B" Margin="0,5,0,0">
                                                         <Run Text="&#xE707;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB"/>
                                                         <Run Text="{Binding Locality}"/>
                                                         <Run Text="  •  "/>
@@ -367,7 +376,7 @@
                                                         <Run Text=")"/>
                                                     </TextBlock>
 
-                                                    <TextBlock Text="{Binding FacilitiesSummary}" FontSize="11" Foreground="#475569" Margin="0,5,0,0"/>
+                                                    <TextBlock Text="{Binding FacilitiesSummary}" FontSize="11" Foreground="#475569" Margin="0,4,0,0"/>
 
                                                     <!-- Quick Availability Adjuster -->
                                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
@@ -487,9 +496,7 @@
                     </Grid>
                 </StackPanel>
 
-                <!-- ========================================================= -->
-                <!-- VIEW 2: BOOKING REQUESTS VIEW                             -->
-                <!-- ========================================================= -->
+                <!-- VIEW 2: BOOKING REQUESTS VIEW -->
                 <StackPanel x:Name="ViewRequestsSection" Visibility="Collapsed">
                     <TextBlock Text="STUDENT BOOKING REQUESTS" FontSize="22" FontWeight="Bold" Foreground="#14284B" Margin="0,0,0,4"/>
                     <TextBlock Text="Review accommodation inquiries from students and update request status." FontSize="13" Foreground="#64748B" Margin="0,0,0,20"/>
@@ -540,9 +547,7 @@
                     </ItemsControl>
                 </StackPanel>
 
-                <!-- ========================================================= -->
-                <!-- VIEW 3: MY PROFILE VIEW                                   -->
-                <!-- ========================================================= -->
+                <!-- VIEW 3: MY PROFILE VIEW -->
                 <StackPanel x:Name="ViewProfileSection" Visibility="Collapsed" MaxWidth="650" HorizontalAlignment="Left">
                     <TextBlock Text="OWNER PROFILE SETTINGS" FontSize="22" FontWeight="Bold" Foreground="#14284B" Margin="0,0,0,4"/>
                     <TextBlock Text="Keep your contact details updated so students can reach you regarding properties." FontSize="13" Foreground="#64748B" Margin="0,0,0,20"/>

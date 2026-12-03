@@ -1,5 +1,5 @@
-﻿
-using System.Windows;
+﻿using System.Windows;
+using System.Windows.Controls;
 
 namespace PGHostelLocator
 {
@@ -10,33 +10,21 @@ namespace PGHostelLocator
             InitializeComponent();
         }
 
-
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            string email = EmailTextBox.Text;
-            string password = PasswordBox.Password;
+            string role = (RoleComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
 
-            if (string.IsNullOrWhiteSpace(email) ||
-                string.IsNullOrWhiteSpace(password))
-
-            {
-                MessageBox.Show("Please enter email and password.");
-                return;
-            }
-
-            if (RoleComboBox.SelectedIndex == 1)
+            if (role == "PG / Hostel Owner")
             {
                 OwnerWindow ownerWindow = new OwnerWindow();
-
                 ownerWindow.Show();
-
                 this.Close();
             }
             else
             {
-                MessageBox.Show("Student Dashboard will be created next.");
+                MessageBox.Show("Student Dashboard is being built next! Select 'PG / Hostel Owner' to preview the Owner Dashboard right now.",
+                                "Student Login", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
-
     }
 }
