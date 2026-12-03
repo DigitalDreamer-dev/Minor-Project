@@ -16,15 +16,13 @@ namespace PGHostelLocator
 
             if (role == "PG / Hostel Owner")
             {
-                OwnerWindow ownerWindow = new OwnerWindow();
-                ownerWindow.Show();
-                this.Close();
+                new OwnerWindow().Show();
             }
             else
             {
-                MessageBox.Show("Student Dashboard is being built next! Select 'PG / Hostel Owner' to preview the Owner Dashboard right now.",
-                                "Student Login", MessageBoxButton.OK, MessageBoxImage.Information);
+                new StudentWindow().Show();
             }
+            this.Close();
         }
     }
 }
