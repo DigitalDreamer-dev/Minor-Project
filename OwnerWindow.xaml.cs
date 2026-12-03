@@ -343,9 +343,13 @@ namespace PGHostelLocator
 
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Logging out to Login Screen...", "Logout", MessageBoxButton.OK, MessageBoxImage.Information);
-            // new LoginWindow().Show();
-            // this.Close();
+            var confirm = MessageBox.Show("Are you sure you want to logout?", "Confirm Logout", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm == MessageBoxResult.Yes)
+            {
+                MainWindow loginWindow = new MainWindow();
+                loginWindow.Show();
+                this.Close();
+            }
         }
     }
 }

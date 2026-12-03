@@ -21,6 +21,11 @@ namespace PGHostelLocator
         private string _ownerName;
         private string _ownerPhone;
         private List<string> _imagePaths = new List<string>();
+        public string MapUrl { get; set; }
+
+        public string EffectiveMapUrl => !string.IsNullOrWhiteSpace(MapUrl)
+            ? MapUrl
+            : $"https://www.google.com/maps/search/?api=1&query={System.Uri.EscapeDataString($"{Name}, {Address}, {Locality}")}";
 
         public int PropertyId { get; set; }
         public string Name { get => _name; set { _name = value; OnPropertyChanged(); } }

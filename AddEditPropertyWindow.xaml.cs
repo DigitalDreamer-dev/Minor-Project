@@ -39,6 +39,7 @@ namespace PGHostelLocator
             TxtRent.Text = p.MonthlyRent.ToString("0");
             TxtTotalRooms.Text = p.TotalRooms.ToString();
             TxtAvailableRooms.Text = p.AvailableRooms.ToString();
+            TxtMapUrl.Text = p.MapUrl;
 
             SelectComboByText(CmbPropertyType, p.PropertyType);
             SelectComboByText(CmbRoomType, p.RoomType);
@@ -115,9 +116,10 @@ namespace PGHostelLocator
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
+
             if (string.IsNullOrWhiteSpace(TxtName.Text) ||
                 string.IsNullOrWhiteSpace(TxtLocality.Text) ||
-                string.IsNullOrWhiteSpace(TxtAddress.Text))
+                string.IsNullOrWhiteSpace(TxtAddress.Text)) 
             {
                 MessageBox.Show("Please fill in Property Name, Locality, and Full Address.", "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
@@ -164,6 +166,7 @@ namespace PGHostelLocator
             ResultProperty.ImagePaths = _selectedPhotos.ToList();
             ResultProperty.OwnerName = "Rajesh Sharma";
             ResultProperty.OwnerPhone = "+91 98390 45120";
+            ResultProperty.MapUrl = TxtMapUrl.Text.Trim();
 
             DialogResult = true;
             Close();

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -24,6 +25,7 @@ namespace PGHostelLocator
             TxtPropType.Text = _property.PropertyType;
             TxtRoomSize.Text = _property.FormattedRoomSize;
             TxtFullAddress.Text = $"{_property.Address} ({_property.Locality})";
+            TxtMapLocality.Text = _property.Locality;
             TxtRent.Text = _property.FormattedRent;
             TxtAvailability.Text = _property.AvailabilityText;
             TxtRoomSpecs.Text = $"{_property.RoomType} • {_property.AcType} • {_property.FormattedRoomSize}";
@@ -63,6 +65,22 @@ namespace PGHostelLocator
         {
             if ((sender as Button)?.Tag is string path)
                 SetMainImage(path);
+        }
+
+        private void BtnLocateOnMap_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = _property.EffectiveMapUrl,
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to open browser for map: " + ex.Message, "Map Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void BtnSendRequest_Click(object sender, RoutedEventArgs e)
