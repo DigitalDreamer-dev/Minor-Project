@@ -1,0 +1,95 @@
+﻿using System;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+
+namespace PGHostelLocator
+{
+    public partial class PropertyDetailsWindow : Window
+    {
+        private readonly PropertyItem _property;
+        public BookingRequestItem CreatedRequest { get; private set; }
+
+        public PropertyDetailsWindow(PropertyItem property)
+        {
+            InitializeComponent();
+            _property = property;
+            LoadDetails();
+        }
+
+        private void LoadDetails()
+        {
+            TxtPropName.Text = _property.Name;
+            TxtPropType.Text = _property.PropertyType;
+            TxtRoomSize.Text = _property.FormattedRoomSize;
+            TxtFullAddress.Text = $"{_property.Address} ({_property.Locality})";
+            TxtRent.Text = _property.FormattedRent;
+            TxtAvailability.Text = _property.AvailabilityText;
+            TxtRoomSpecs.Text = $"{_property.RoomType} • {_property.AcType} • {_property.FormattedRoomSize}";
+            TxtFacilities.Text = _property.FacilitiesSummary;
+            TxtOwnerName.Text = _property.OwnerName;
+            TxtOwnerPhone.Text = _property.OwnerPhone;
+
+            if (_property.AvailableRooms == 0)
+            {
+                BtnSendRequest.IsEnabled = false;
+                BtnSendRequest.Content = "Currently Full";
+            }
+
+            if (_property.ImagePaths != null && _property.ImagePaths.Count > 0)
+            {
+                GalleryThumbnails.ItemsSource = _property.ImagePaths;
+                SetMainImage(_property.ImagePaths.First());
+            }
+        }
+
+        private void SetMainImage(string path)
+        {
+            try
+            {
+                ImgMainPreview.Source = new BitmapImage(new Uri(path));
+                ImgMainPreview.Visibility = Visibility.Visible;
+                DefaultGalleryBanner.Visibility = Visibility.Collapsed;
+            }
+            catch
+            {
+                ImgMainPreview.Visibility = Visibility.Collapsed;
+                DefaultGalleryBanner.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void Thumbnail_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.Tag is string path)
+                SetMainImage(path);
+        }
+
+        private void BtnSendRequest_Click(object sender, RoutedEventArgs e)
+        {
+            CreatedRequest = new BookingRequestItem
+            {
+                RequestId = new Random().Next(200, 999),
+                StudentName = "Dipika Yadav",
+                StudentPhone = "+91 98391 11223",
+                CollegeCourse = "BCA • Microtek College",
+                PropertyName = _property.Name,
+                PreferredRoom = $"{_property.RoomType} ({_property.AcType})",
+                RequestDate = "Just Now",
+                Remarks = TxtStudentRemarks.Text.Trim(),
+                Status = "Pending"
+            };
+
+            MessageBox.Show($"Booking inquiry sent to {_property.OwnerName}! You can track its status in 'My Requests'.",
+                            "Inquiry Sent", MessageBoxButton.OK, MessageBoxImage.Information);
+            DialogResult = true;
+            Close();
+        }
+
+        private void BtnClose_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
+            Close();
+        }
+    }
+}
