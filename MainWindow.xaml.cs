@@ -94,9 +94,30 @@ namespace PGHostelLocator
 
         private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            string role = (RoleComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
+            if (string.IsNullOrWhiteSpace(EmailTextBox.Text) || string.IsNullOrWhiteSpace(PasswordBox.Password))
+            {
+                MessageBox.Show("Please enter both email and password.", "Login Required", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
 
-            if (role == "PG / Hostel Owner")
+            bool isValid = DatabaseHelper.LoginUser(EmailTextBox.Text, PasswordBox.Password, out string error);
+            if (!isValid)
+            {
+                MessageBox.Show(error, "Login Failed", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            string selectedUiRole = (RoleComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
+            string expectedDbType = selectedUiRole.Contains("Owner") ? "Owner" : "Student";
+
+            if (!string.Equals(SessionManager.UserType, expectedDbType, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show($"This account is registered as '{SessionManager.UserType}'. Please select the matching role.",
+                                "Role Mismatch", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (SessionManager.UserType == "Owner")
             {
                 new OwnerWindow().Show();
             }
