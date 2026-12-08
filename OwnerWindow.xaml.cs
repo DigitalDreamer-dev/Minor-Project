@@ -93,8 +93,10 @@ namespace PGHostelLocator
             int pct = totalRooms > 0 ? (int)Math.Round((double)occupiedRooms / totalRooms * 100) : 0;
             TxtOccupancyLabel.Text = $"{pct}% Occupied";
             ProgOccupancy.Value = pct;
-        }
 
+            int pendingCount = _bookingRequests != null ? _bookingRequests.Count(r => r.IsPending) : 0;
+            BtnPendingRequestsPill.Content = $"{pendingCount} PENDING REQUESTS";
+        }
         // --- SIDEBAR NAVIGATION ---
         private void SetActiveNav(Button activeBtn)
         {
@@ -114,6 +116,7 @@ namespace PGHostelLocator
         {
             SetActiveNav(NavDashboard);
             ViewDashboardSection.Visibility = Visibility.Visible;
+            PortfolioStatsPanel.Visibility = Visibility.Visible;
             ViewRequestsSection.Visibility = Visibility.Collapsed;
             ViewProfileSection.Visibility = Visibility.Collapsed;
         }
@@ -122,6 +125,7 @@ namespace PGHostelLocator
         {
             SetActiveNav(NavProperties);
             ViewDashboardSection.Visibility = Visibility.Visible;
+            PortfolioStatsPanel.Visibility = Visibility.Collapsed;
             ViewRequestsSection.Visibility = Visibility.Collapsed;
             ViewProfileSection.Visibility = Visibility.Collapsed;
         }
@@ -163,6 +167,7 @@ namespace PGHostelLocator
             else _selectedCategory = "ALL";
 
             ApplyFiltersAndStats();
+
         }
 
         private void StatusFilter_Click(object sender, RoutedEventArgs e)
