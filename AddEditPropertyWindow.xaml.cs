@@ -164,8 +164,8 @@ namespace PGHostelLocator
             ResultProperty.AvailableRooms = availRooms;
             ResultProperty.FacilitiesSummary = facilities.Count > 0 ? string.Join(" • ", facilities) : "Basic Amenities";
             ResultProperty.ImagePaths = _selectedPhotos.ToList();
-            ResultProperty.OwnerName = "Rajesh Sharma";
-            ResultProperty.OwnerPhone = "+91 98390 45120";
+            ResultProperty.OwnerName = string.IsNullOrWhiteSpace(SessionManager.FullName) ? "Owner" : SessionManager.FullName;
+            ResultProperty.OwnerPhone = string.IsNullOrWhiteSpace(SessionManager.Phone) ? "" : SessionManager.Phone;
             ResultProperty.MapUrl = TxtMapUrl.Text.Trim();
 
             DialogResult = true;
