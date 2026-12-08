@@ -20,6 +20,7 @@ namespace PGHostelLocator
         private string _facilitiesSummary;
         private string _ownerName;
         private string _ownerPhone;
+        private bool _isSaved;
         private List<string> _imagePaths = new List<string>();
         public string MapUrl { get; set; }
 
@@ -50,9 +51,38 @@ namespace PGHostelLocator
             set { _availableRooms = value; OnPropertyChanged(); OnPropertyChanged(nameof(AvailabilityText)); OnPropertyChanged(nameof(IsVacant)); }
         }
 
-        public string FacilitiesSummary { get => _facilitiesSummary; set { _facilitiesSummary = value; OnPropertyChanged(); } }
+        public string FacilitiesSummary
+        {
+            get => _facilitiesSummary;
+            set
+            {
+                _facilitiesSummary = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasWifiText));
+                OnPropertyChanged(nameof(HasMealsText));
+                OnPropertyChanged(nameof(HasRoWaterText));
+                OnPropertyChanged(nameof(HasCctvText));
+                OnPropertyChanged(nameof(HasPowerBackupText));
+                OnPropertyChanged(nameof(HasLaundryText));
+                OnPropertyChanged(nameof(HasParkingText));
+            }
+        }
+
         public string OwnerName { get => _ownerName; set { _ownerName = value; OnPropertyChanged(); } }
         public string OwnerPhone { get => _ownerPhone; set { _ownerPhone = value; OnPropertyChanged(); } }
+
+        public bool IsSaved
+        {
+            get => _isSaved;
+            set
+            {
+                _isSaved = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(SaveButtonText));
+            }
+        }
+
+        public string SaveButtonText => IsSaved ? "♥ Saved" : "♡ Save";
 
         public List<string> ImagePaths
         {
@@ -76,6 +106,15 @@ namespace PGHostelLocator
         public string PrimaryImagePath => ImagePaths != null && ImagePaths.Count > 0 ? ImagePaths.First() : null;
         public bool HasPrimaryImage => !string.IsNullOrEmpty(PrimaryImagePath);
         public string PhotoCountBadge => ImagePaths != null && ImagePaths.Count > 0 ? $"{ImagePaths.Count} Photos" : "No Photos";
+
+        // Side-by-Side Comparison Helpers
+        public string HasWifiText => (FacilitiesSummary ?? "").Contains("Wi-Fi") ? "✔ Yes" : "✖ No";
+        public string HasMealsText => (FacilitiesSummary ?? "").Contains("Meals") ? "✔ Yes" : "✖ No";
+        public string HasRoWaterText => (FacilitiesSummary ?? "").Contains("RO") || (FacilitiesSummary ?? "").Contains("Water") ? "✔ Yes" : "✔ Available";
+        public string HasCctvText => (FacilitiesSummary ?? "").Contains("CCTV") ? "✔ Yes" : "✖ No";
+        public string HasPowerBackupText => (FacilitiesSummary ?? "").Contains("Power") ? "✔ Yes" : "✖ No";
+        public string HasLaundryText => (FacilitiesSummary ?? "").Contains("Laundry") ? "✔ Yes" : "✖ No";
+        public string HasParkingText => (FacilitiesSummary ?? "").Contains("Parking") ? "✔ Yes" : "✖ No";
 
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string prop = null)
