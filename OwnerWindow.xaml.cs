@@ -19,98 +19,32 @@ namespace PGHostelLocator
         public OwnerWindow()
         {
             InitializeComponent();
-            LoadDummyData();
+            LoadOwnerProfileHeader();
+            LoadOwnerDataFromDb();
             ApplyFiltersAndStats();
         }
 
-        private void LoadDummyData()
+        private void LoadOwnerProfileHeader()
         {
-            _allProperties = new ObservableCollection<PropertyItem>
+            if (!string.IsNullOrWhiteSpace(SessionManager.FullName))
             {
-                new PropertyItem
-                {
-                    PropertyId = 1,
-                    Name = "Kashi Residency Boys PG",
-                    Locality = "Lanka, Varanasi",
-                    Address = "B-24, Saket Nagar Colony, Near BHU Gate, Lanka",
-                    PropertyType = "Boys PG",
-                    RoomType = "Double Sharing",
-                    AcType = "AC & Non-AC",
-                    MonthlyRent = 6500,
-                    TotalRooms = 12,
-                    AvailableRooms = 4,
-                    FacilitiesSummary = "Wi-Fi • Meals • Power Backup • CCTV",
-                    OwnerName = "Rajesh Sharma",
-                    OwnerPhone = "+91 98390 45120",
-                    RoomSizeSqFt = 180
-                },
-                new PropertyItem
-                {
-                    PropertyId = 2,
-                    Name = "Ganga View Girls PG",
-                    Locality = "Durgakund, Varanasi",
-                    Address = "Plot 18, Kabir Nagar, Durgakund Road",
-                    PropertyType = "Girls PG",
-                    RoomType = "Single Occupancy",
-                    AcType = "AC",
-                    MonthlyRent = 8200,
-                    TotalRooms = 8,
-                    AvailableRooms = 2,
-                    FacilitiesSummary = "Wi-Fi • Meals • Laundry • Power Backup • CCTV",
-                    OwnerName = "Rajesh Sharma",
-                    OwnerPhone = "+91 98390 45120",
-                    RoomSizeSqFt = 150
-                },
-                new PropertyItem
-                {
-                    PropertyId = 3,
-                    Name = "Scholar's Hub Student Hostel",
-                    Locality = "Sigra, Varanasi",
-                    Address = "42-A, Shastri Nagar, Sigra",
-                    PropertyType = "Co-ed Hostel",
-                    RoomType = "Triple Sharing",
-                    AcType = "Non-AC",
-                    MonthlyRent = 4800,
-                    TotalRooms = 15,
-                    AvailableRooms = 0,
-                    FacilitiesSummary = "Wi-Fi • Parking • Power Backup",
-                    OwnerName = "Rajesh Sharma",
-                    OwnerPhone = "+91 98390 45120",
-                    RoomSizeSqFt = 120
-                }
-            };
+                TxtSidebarOwnerName.Text = SessionManager.FullName.ToUpper();
+                TxtSidebarOwnerEmail.Text = SessionManager.Email;
+                TxtProfileName.Text = SessionManager.FullName;
+                TxtProfileEmail.Text = SessionManager.Email;
+                TxtProfilePhone.Text = SessionManager.Phone;
+            }
+        }
 
+        private void LoadOwnerDataFromDb()
+        {
+            int? ownerId = SessionManager.CurrentUserId > 0 ? SessionManager.CurrentUserId : (int?)null;
+            var dbProps = DatabaseHelper.GetAllProperties(ownerId);
+            _allProperties = new ObservableCollection<PropertyItem>(dbProps);
             _filteredProperties = new ObservableCollection<PropertyItem>(_allProperties);
             PropertiesItemsControl.ItemsSource = _filteredProperties;
 
-            _bookingRequests = new ObservableCollection<BookingRequestItem>
-            {
-                new BookingRequestItem
-                {
-                    RequestId = 101,
-                    StudentName = "Ananya Verma",
-                    StudentPhone = "+91 91234 56789",
-                    CollegeCourse = "BCA 2nd Year • Microtek College",
-                    PropertyName = "Ganga View Girls PG",
-                    PreferredRoom = "Single Occupancy (AC)",
-                    RequestDate = "Today, 10:15 AM",
-                    Remarks = "Looking to shift from next Monday. Need meal facility.",
-                    Status = "Pending"
-                },
-                new BookingRequestItem
-                {
-                    RequestId = 102,
-                    StudentName = "Rohit Singh",
-                    StudentPhone = "+91 98765 43210",
-                    CollegeCourse = "B.Sc CS • BHU",
-                    PropertyName = "Kashi Residency Boys PG",
-                    PreferredRoom = "Double Sharing (Non-AC)",
-                    RequestDate = "Yesterday",
-                    Remarks = "Can I visit the PG tomorrow evening around 5 PM?",
-                    Status = "Pending"
-                }
-            };
-
+            _bookingRequests = new ObservableCollection<BookingRequestItem>();
             RequestsItemsControl.ItemsSource = _bookingRequests;
         }
 
@@ -267,7 +201,8 @@ namespace PGHostelLocator
             var modal = new AddEditPropertyWindow { Owner = this };
             if (modal.ShowDialog() == true)
             {
-                modal.ResultProperty.PropertyId = _allProperties.Count + 1;
+                int ownerId = SessionManager.CurrentUserId > 0 ? SessionManager.CurrentUserId : 1;
+                DatabaseHelper.SaveProperty(modal.ResultProperty, ownerId, isUpdate: false);
                 _allProperties.Insert(0, modal.ResultProperty);
                 ApplyFiltersAndStats();
             }
@@ -280,6 +215,8 @@ namespace PGHostelLocator
                 var modal = new AddEditPropertyWindow(prop) { Owner = this };
                 if (modal.ShowDialog() == true)
                 {
+                    int ownerId = SessionManager.CurrentUserId > 0 ? SessionManager.CurrentUserId : 1;
+                    DatabaseHelper.SaveProperty(prop, ownerId, isUpdate: true);
                     ApplyFiltersAndStats();
                 }
             }
@@ -292,6 +229,7 @@ namespace PGHostelLocator
                 var confirm = MessageBox.Show($"Remove '{prop.Name}' from your listings?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (confirm == MessageBoxResult.Yes)
                 {
+                    DatabaseHelper.DeleteProperty(prop.PropertyId);
                     _allProperties.Remove(prop);
                     ApplyFiltersAndStats();
                 }
@@ -303,6 +241,7 @@ namespace PGHostelLocator
             if ((sender as Button)?.Tag is PropertyItem prop && prop.AvailableRooms < prop.TotalRooms)
             {
                 prop.AvailableRooms++;
+                DatabaseHelper.UpdateRoomAvailability(prop.PropertyId, prop.AvailableRooms);
                 ApplyFiltersAndStats();
             }
         }
@@ -312,6 +251,7 @@ namespace PGHostelLocator
             if ((sender as Button)?.Tag is PropertyItem prop && prop.AvailableRooms > 0)
             {
                 prop.AvailableRooms--;
+                DatabaseHelper.UpdateRoomAvailability(prop.PropertyId, prop.AvailableRooms);
                 ApplyFiltersAndStats();
             }
         }
@@ -346,6 +286,7 @@ namespace PGHostelLocator
             var confirm = MessageBox.Show("Are you sure you want to logout?", "Confirm Logout", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm == MessageBoxResult.Yes)
             {
+                SessionManager.Clear();
                 MainWindow loginWindow = new MainWindow();
                 loginWindow.Show();
                 this.Close();
