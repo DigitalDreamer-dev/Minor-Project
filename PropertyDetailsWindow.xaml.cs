@@ -85,16 +85,22 @@ namespace PGHostelLocator
 
         private void BtnSendRequest_Click(object sender, RoutedEventArgs e)
         {
+            int studentId = SessionManager.CurrentUserId > 0 ? SessionManager.CurrentUserId : 4;
+            string preferredRoom = $"{_property.RoomType} ({_property.AcType})";
+            string remarks = TxtStudentRemarks.Text.Trim();
+
+            int newRequestId = DatabaseHelper.CreateBookingRequest(_property.PropertyId, studentId, preferredRoom, remarks);
+
             CreatedRequest = new BookingRequestItem
             {
-                RequestId = new Random().Next(200, 999),
-                StudentName = "Dipika Yadav",
-                StudentPhone = "+91 98391 11223",
-                CollegeCourse = "BCA • Microtek College",
+                RequestId = newRequestId,
+                StudentName = string.IsNullOrWhiteSpace(SessionManager.FullName) ? "Student" : SessionManager.FullName,
+                StudentPhone = SessionManager.Phone ?? "",
+                CollegeCourse = "Student Applicant",
                 PropertyName = _property.Name,
-                PreferredRoom = $"{_property.RoomType} ({_property.AcType})",
-                RequestDate = "Just Now",
-                Remarks = TxtStudentRemarks.Text.Trim(),
+                PreferredRoom = preferredRoom,
+                RequestDate = DateTime.Now.ToString("dd MMM yyyy, hh:mm tt"),
+                Remarks = remarks,
                 Status = "Pending"
             };
 
