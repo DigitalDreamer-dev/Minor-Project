@@ -118,12 +118,29 @@ namespace PGHostelLocator
                 return;
             }
 
-            string role = (RegRoleComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString();
-            MessageBox.Show($"Account created successfully for {RegNameTextBox.Text.Trim()} ({role})! Please sign in.",
+            string uiRole = (RegRoleComboBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Student / Tenant";
+            string dbUserType = uiRole.Contains("Owner") ? "Owner" : "Student";
+
+            bool saved = DatabaseHelper.RegisterUser(
+                RegNameTextBox.Text,
+                RegEmailTextBox.Text,
+                RegPhoneTextBox.Text,
+                RegPasswordBox.Password,
+                dbUserType,
+                out string error);
+
+            if (!saved)
+            {
+                MessageBox.Show($"Registration failed: {error}", "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            MessageBox.Show($"Account created successfully for {RegNameTextBox.Text.Trim()} ({uiRole})! Please sign in.",
                             "Welcome!", MessageBoxButton.OK, MessageBoxImage.Information);
 
             EmailTextBox.Text = RegEmailTextBox.Text.Trim();
             RoleComboBox.SelectedIndex = RegRoleComboBox.SelectedIndex;
+            RegPasswordBox.Clear();
             SwitchToLogin_Click(sender, e);
         }
     }
