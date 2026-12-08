@@ -409,5 +409,112 @@ namespace PGHostelLocator
                 }
             }
         }
+        public static int CreateBookingRequest(int propertyId, int studentId, string preferredRoom, string remarks)
+        {
+            using (SqlConnection conn = GetConnection())
+            {
+                conn.Open();
+                string sql = @"
+                    INSERT INTO dbo.BookingRequests (PropertyId, StudentId, PreferredRoom, Remarks, Status)
+                    OUTPUT INSERTED.RequestId
+                    VALUES (@Pid, @Sid, @Room, @Remarks, 'Pending');";
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Pid", propertyId);
+                    cmd.Parameters.AddWithValue("@Sid", studentId);
+                    cmd.Parameters.AddWithValue("@Room", preferredRoom);
+                    cmd.Parameters.AddWithValue("@Remarks", string.IsNullOrWhiteSpace(remarks) ? (object)DBNull.Value : remarks.Trim());
+                    return (int)cmd.ExecuteScalar();
+                }
+            }
+        }
+
+        public static List<BookingRequestItem> GetStudentRequests(int studentId)
+        {
+            var list = new List<BookingRequestItem>();
+            using (SqlConnection conn = GetConnection())
+            {
+                conn.Open();
+                string sql = @"
+                    SELECT br.RequestId, p.PropertyName, br.PreferredRoom, br.RequestDate, ISNULL(br.Remarks, ''), br.Status
+                    FROM dbo.BookingRequests br
+                    INNER JOIN dbo.Properties p ON br.PropertyId = p.PropertyId
+                    WHERE br.StudentId = @Sid
+                    ORDER BY br.RequestId DESC;";
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Sid", studentId);
+                    using (SqlDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            list.Add(new BookingRequestItem
+                            {
+                                RequestId = r.GetInt32(0),
+                                PropertyName = r.GetString(1),
+                                PreferredRoom = r.GetString(2),
+                                RequestDate = r.GetDateTime(3).ToString("dd MMM yyyy, hh:mm tt"),
+                                Remarks = r.GetString(4),
+                                Status = r.GetString(5)
+                            });
+                        }
+                    }
+                }
+            }
+            return list;
+        }
+
+        public static List<BookingRequestItem> GetOwnerRequests(int? ownerId)
+        {
+            var list = new List<BookingRequestItem>();
+            using (SqlConnection conn = GetConnection())
+            {
+                conn.Open();
+                string sql = @"
+                    SELECT br.RequestId, u.FullName, u.Phone, p.PropertyName, br.PreferredRoom, br.RequestDate, ISNULL(br.Remarks, ''), br.Status
+                    FROM dbo.BookingRequests br
+                    INNER JOIN dbo.Properties p ON br.PropertyId = p.PropertyId
+                    INNER JOIN dbo.Users u ON br.StudentId = u.UserId
+                    WHERE (@OwnerId IS NULL OR p.OwnerId = @OwnerId)
+                    ORDER BY br.RequestId DESC;";
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@OwnerId", (object)ownerId ?? DBNull.Value);
+                    using (SqlDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            list.Add(new BookingRequestItem
+                            {
+                                RequestId = r.GetInt32(0),
+                                StudentName = r.GetString(1),
+                                StudentPhone = r.GetString(2),
+                                CollegeCourse = "Verified Student",
+                                PropertyName = r.GetString(3),
+                                PreferredRoom = r.GetString(4),
+                                RequestDate = r.GetDateTime(5).ToString("dd MMM yyyy, hh:mm tt"),
+                                Remarks = r.GetString(6),
+                                Status = r.GetString(7)
+                            });
+                        }
+                    }
+                }
+            }
+            return list;
+        }
+
+        public static void UpdateBookingStatus(int requestId, string newStatus)
+        {
+            using (SqlConnection conn = GetConnection())
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand("UPDATE dbo.BookingRequests SET Status = @Status WHERE RequestId = @Rid", conn))
+                {
+                    cmd.Parameters.AddWithValue("@Status", newStatus);
+                    cmd.Parameters.AddWithValue("@Rid", requestId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
     }
 }
