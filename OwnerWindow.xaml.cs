@@ -44,7 +44,7 @@ namespace PGHostelLocator
             _filteredProperties = new ObservableCollection<PropertyItem>(_allProperties);
             PropertiesItemsControl.ItemsSource = _filteredProperties;
 
-            _bookingRequests = new ObservableCollection<BookingRequestItem>();
+            _bookingRequests = new ObservableCollection<BookingRequestItem>(DatabaseHelper.GetOwnerRequests(ownerId));
             RequestsItemsControl.ItemsSource = _bookingRequests;
         }
 
@@ -261,6 +261,7 @@ namespace PGHostelLocator
         {
             if ((sender as Button)?.Tag is BookingRequestItem req)
             {
+                DatabaseHelper.UpdateBookingStatus(req.RequestId, "Approved");
                 req.Status = "Approved";
                 MessageBox.Show($"Booking request from {req.StudentName} approved!", "Request Approved", MessageBoxButton.OK, MessageBoxImage.Information);
             }
@@ -270,6 +271,7 @@ namespace PGHostelLocator
         {
             if ((sender as Button)?.Tag is BookingRequestItem req)
             {
+                DatabaseHelper.UpdateBookingStatus(req.RequestId, "Rejected");
                 req.Status = "Rejected";
             }
         }
