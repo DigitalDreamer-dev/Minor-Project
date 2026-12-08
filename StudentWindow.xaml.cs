@@ -18,101 +18,31 @@ namespace PGHostelLocator
         public StudentWindow()
         {
             InitializeComponent();
-            LoadListings();
+            LoadStudentProfileHeader();
+            LoadListingsFromDb();
             ApplyFilters();
         }
 
-        private void LoadListings()
+        private void LoadStudentProfileHeader()
         {
-            _allListings = new ObservableCollection<PropertyItem>
+            if (!string.IsNullOrWhiteSpace(SessionManager.FullName))
             {
-                new PropertyItem
-                {
-                    PropertyId = 1,
-                    Name = "Kashi Residency Boys PG",
-                    Locality = "Lanka, Varanasi",
-                    Address = "B-24, Saket Nagar Colony, Near BHU Gate, Lanka",
-                    PropertyType = "Boys PG",
-                    RoomType = "Double Sharing",
-                    AcType = "AC & Non-AC",
-                    RoomSizeSqFt = 180,
-                    MonthlyRent = 6500,
-                    TotalRooms = 12,
-                    AvailableRooms = 4,
-                    FacilitiesSummary = "Wi-Fi • Meals • Power Backup • CCTV",
-                    OwnerName = "Rajesh Sharma",
-                    OwnerPhone = "+91 98390 45120"
-                },
-                new PropertyItem
-                {
-                    PropertyId = 2,
-                    Name = "Ganga View Girls PG",
-                    Locality = "Durgakund, Varanasi",
-                    Address = "Plot 18, Kabir Nagar, Durgakund Road",
-                    PropertyType = "Girls PG",
-                    RoomType = "Single Occupancy",
-                    AcType = "AC",
-                    RoomSizeSqFt = 150,
-                    MonthlyRent = 8200,
-                    TotalRooms = 8,
-                    AvailableRooms = 2,
-                    FacilitiesSummary = "Wi-Fi • Meals • Laundry • Power Backup • CCTV",
-                    OwnerName = "Rajesh Sharma",
-                    OwnerPhone = "+91 98390 45120"
-                },
-                new PropertyItem
-                {
-                    PropertyId = 3,
-                    Name = "Scholar's Hub Student Hostel",
-                    Locality = "Sigra, Varanasi",
-                    Address = "42-A, Shastri Nagar, Sigra",
-                    PropertyType = "Co-ed Hostel",
-                    RoomType = "Triple Sharing",
-                    AcType = "Non-AC",
-                    RoomSizeSqFt = 210,
-                    MonthlyRent = 4800,
-                    TotalRooms = 15,
-                    AvailableRooms = 3,
-                    FacilitiesSummary = "Wi-Fi • Parking • Power Backup",
-                    OwnerName = "Suresh Pandey",
-                    OwnerPhone = "+91 94152 88901"
-                },
-                new PropertyItem
-                {
-                    PropertyId = 4,
-                    Name = "Saraswati Girls Hostel",
-                    Locality = "Bhelupur, Varanasi",
-                    Address = "14, Gurudham Colony, Bhelupur",
-                    PropertyType = "Girls PG",
-                    RoomType = "Double Sharing",
-                    AcType = "Non-AC",
-                    RoomSizeSqFt = 165,
-                    MonthlyRent = 5500,
-                    TotalRooms = 10,
-                    AvailableRooms = 5,
-                    FacilitiesSummary = "Wi-Fi • Meals • Power Backup • CCTV",
-                    OwnerName = "Meena Tiwari",
-                    OwnerPhone = "+91 99350 77412"
-                }
-            };
+                TxtSidebarStudentName.Text = SessionManager.FullName.ToUpper();
+                TxtStuName.Text = SessionManager.FullName;
+                TxtStuPhone.Text = SessionManager.Phone;
+            }
+        }
 
+        private void LoadListingsFromDb()
+        {
+            var dbListings = DatabaseHelper.GetAllProperties();
+            _allListings = new ObservableCollection<PropertyItem>(dbListings);
             _filteredListings = new ObservableCollection<PropertyItem>(_allListings);
             StudentPropertiesList.ItemsSource = _filteredListings;
 
-            _myRequests = new ObservableCollection<BookingRequestItem>
-            {
-                new BookingRequestItem
-                {
-                    RequestId = 101,
-                    PropertyName = "Ganga View Girls PG",
-                    PreferredRoom = "Single Occupancy (AC)",
-                    RequestDate = "Today, 10:15 AM",
-                    Remarks = "Looking to shift from next Monday. Need meal facility.",
-                    Status = "Pending"
-                }
-            };
+            _myRequests = new ObservableCollection<BookingRequestItem>();
             MyRequestsList.ItemsSource = _myRequests;
-            TxtSidebarReqCount.Text = $"{_myRequests.Count} Request Sent";
+            TxtSidebarReqCount.Text = "0 Request(s) Sent";
         }
 
         private void ApplyFilters()
@@ -257,6 +187,7 @@ namespace PGHostelLocator
 
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
+            SessionManager.Clear();
             new MainWindow().Show();
             this.Close();
         }
