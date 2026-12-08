@@ -40,9 +40,10 @@ namespace PGHostelLocator
             _filteredListings = new ObservableCollection<PropertyItem>(_allListings);
             StudentPropertiesList.ItemsSource = _filteredListings;
 
-            _myRequests = new ObservableCollection<BookingRequestItem>();
+            int studentId = SessionManager.CurrentUserId > 0 ? SessionManager.CurrentUserId : 4;
+            _myRequests = new ObservableCollection<BookingRequestItem>(DatabaseHelper.GetStudentRequests(studentId));
             MyRequestsList.ItemsSource = _myRequests;
-            TxtSidebarReqCount.Text = "0 Request(s) Sent";
+            TxtSidebarReqCount.Text = $"{_myRequests.Count} Request(s) Sent";
         }
 
         private void ApplyFilters()
