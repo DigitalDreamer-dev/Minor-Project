@@ -71,7 +71,9 @@ namespace PGHostelLocator
                 bool matchLocality = locality == "ALL LOCALITIES" || p.Locality.Equals(locality, StringComparison.OrdinalIgnoreCase);
                 bool matchGender = genderType == "BOYS & GIRLS (ALL)" || p.PropertyType.Equals(genderType, StringComparison.OrdinalIgnoreCase);
                 bool matchCategory = _selectedCategory == "ALL" || p.CategoryTag == _selectedCategory;
-                bool matchAc = ac == "AC & NON-AC" || p.AcType.Contains(ac);
+                bool matchAc = ac == "AC & NON-AC" ||
+                (ac == "AC" && p.AcType != null && p.AcType.Contains("AC") && !p.AcType.Equals("Non-AC", StringComparison.OrdinalIgnoreCase)) ||
+                (ac == "Non-AC" && p.AcType != null && p.AcType.Contains("Non-AC"));
                 bool matchBudget = p.MonthlyRent <= maxRent;
 
                 bool matchWifi = ChkFilterWifi?.IsChecked != true || (p.FacilitiesSummary ?? "").Contains("Wi-Fi");
