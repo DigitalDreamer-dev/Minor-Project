@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
-using Microsoft.Data.SqlClient;
 using System.IO;
+using System.Linq;
+using Microsoft.Data.SqlClient;
 
 namespace PGHostelLocator
 {
@@ -17,7 +18,6 @@ namespace PGHostelLocator
             return new SqlConnection(ConnectionString);
         }
 
-        // Test database connectivity
         public static bool TestConnection(out string errorMessage)
         {
             try
@@ -36,7 +36,6 @@ namespace PGHostelLocator
             }
         }
 
-        // Register a new user (Commit #18 will wire this to MainWindow)
         public static bool RegisterUser(string fullName, string email, string phone, string plainPassword, string userType, out string error)
         {
             error = string.Empty;
@@ -81,7 +80,6 @@ namespace PGHostelLocator
             }
         }
 
-        // Authenticate user login (Commit #19 will wire this to MainWindow)
         public static bool LoginUser(string email, string plainPassword, out string error)
         {
             error = string.Empty;
@@ -92,9 +90,8 @@ namespace PGHostelLocator
                     conn.Open();
                     string hashed = SecurityHelper.HashPassword(plainPassword);
 
-                    // Supports both SHA-256 hashed passwords and teammate's seeded sample passwords
                     string query = @"
-                        SELECT TOP 1 UserId, FullName, Email, Phone, UserType
+                        SELECT TOP 1 UserId, FullName, Email, Phone, UserType, CollegeName, CourseYear, ProfileImagePath
                         FROM dbo.Users
                         WHERE Email = @Email AND (PasswordHash = @HashedPassword OR PasswordHash = @PlainPassword);";
 
@@ -113,6 +110,9 @@ namespace PGHostelLocator
                                 SessionManager.Email = reader.GetString(2);
                                 SessionManager.Phone = reader.GetString(3);
                                 SessionManager.UserType = reader.GetString(4);
+                                SessionManager.CollegeName = reader.IsDBNull(5) ? "" : reader.GetString(5);
+                                SessionManager.CourseYear = reader.IsDBNull(6) ? "" : reader.GetString(6);
+                                SessionManager.ProfileImagePath = reader.IsDBNull(7) ? "" : reader.GetString(7);
                                 return true;
                             }
                         }
@@ -129,8 +129,33 @@ namespace PGHostelLocator
             }
         }
 
-    
-    // Fetch properties for Owner (ownerId != null) or Student (ownerId == null)
+        public static void UpdateStudentProfile(int userId, string fullName, string phone, string college, string course, string imagePath)
+        {
+            using (SqlConnection conn = GetConnection())
+            {
+                conn.Open();
+                string sql = @"
+                    UPDATE dbo.Users
+                    SET FullName = @Name,
+                        Phone = @Phone,
+                        CollegeName = @College,
+                        CourseYear = @Course,
+                        ProfileImagePath = @Img
+                    WHERE UserId = @Id;";
+
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Name", fullName);
+                    cmd.Parameters.AddWithValue("@Phone", phone);
+                    cmd.Parameters.AddWithValue("@College", string.IsNullOrWhiteSpace(college) ? (object)DBNull.Value : college);
+                    cmd.Parameters.AddWithValue("@Course", string.IsNullOrWhiteSpace(course) ? (object)DBNull.Value : course);
+                    cmd.Parameters.AddWithValue("@Img", string.IsNullOrWhiteSpace(imagePath) ? (object)DBNull.Value : imagePath);
+                    cmd.Parameters.AddWithValue("@Id", userId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
         public static List<PropertyItem> GetAllProperties(int? ownerId = null)
         {
             var list = new List<PropertyItem>();
@@ -186,7 +211,6 @@ namespace PGHostelLocator
                     }
                 }
 
-                // Load Facilities & Images for each property
                 foreach (var prop in list)
                 {
                     prop.FacilitiesSummary = GetPropertyFacilitiesSummary(conn, prop.PropertyId);
@@ -304,7 +328,6 @@ namespace PGHostelLocator
                             }
                         }
 
-                        // Sync Facilities
                         using (SqlCommand delFac = new SqlCommand("DELETE FROM dbo.PropertyFacilities WHERE PropertyId=@Pid", conn, tx))
                         {
                             delFac.Parameters.AddWithValue("@Pid", propId);
@@ -369,6 +392,7 @@ namespace PGHostelLocator
                 }
             }
         }
+
         private static List<string> GetPropertyImages(SqlConnection conn, int propertyId)
         {
             var paths = new List<string>();
@@ -409,6 +433,7 @@ namespace PGHostelLocator
                 }
             }
         }
+
         public static int CreateBookingRequest(int propertyId, int studentId, string preferredRoom, string remarks)
         {
             using (SqlConnection conn = GetConnection())
@@ -471,7 +496,7 @@ namespace PGHostelLocator
             {
                 conn.Open();
                 string sql = @"
-                    SELECT br.RequestId, u.FullName, u.Phone, p.PropertyName, br.PreferredRoom, br.RequestDate, ISNULL(br.Remarks, ''), br.Status
+                    SELECT br.RequestId, u.FullName, u.Phone, ISNULL(u.CollegeName, 'Verified Student'), p.PropertyName, br.PreferredRoom, br.RequestDate, ISNULL(br.Remarks, ''), br.Status
                     FROM dbo.BookingRequests br
                     INNER JOIN dbo.Properties p ON br.PropertyId = p.PropertyId
                     INNER JOIN dbo.Users u ON br.StudentId = u.UserId
@@ -489,12 +514,12 @@ namespace PGHostelLocator
                                 RequestId = r.GetInt32(0),
                                 StudentName = r.GetString(1),
                                 StudentPhone = r.GetString(2),
-                                CollegeCourse = "Verified Student",
-                                PropertyName = r.GetString(3),
-                                PreferredRoom = r.GetString(4),
-                                RequestDate = r.GetDateTime(5).ToString("dd MMM yyyy, hh:mm tt"),
-                                Remarks = r.GetString(6),
-                                Status = r.GetString(7)
+                                CollegeCourse = r.GetString(3),
+                                PropertyName = r.GetString(4),
+                                PreferredRoom = r.GetString(5),
+                                RequestDate = r.GetDateTime(6).ToString("dd MMM yyyy, hh:mm tt"),
+                                Remarks = r.GetString(7),
+                                Status = r.GetString(8)
                             });
                         }
                     }
