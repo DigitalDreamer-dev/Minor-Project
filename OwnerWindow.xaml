@@ -105,20 +105,26 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- LEFT ROUNDED SIDEBAR -->
+        <!-- LEFT ROUNDED SIDEBAR (UNCHANGED) -->
         <Border Grid.Column="0" Background="#14284B" CornerRadius="0,32,32,0">
             <DockPanel LastChildFill="True">
 
                 <!-- Profile Section -->
                 <StackPanel DockPanel.Dock="Top" Margin="20,28,20,22" HorizontalAlignment="Center">
                     <Border Width="76" Height="76" CornerRadius="38" BorderBrush="#38BDF8" BorderThickness="2.5" Padding="3" HorizontalAlignment="Center">
-                        <Border CornerRadius="35" Background="#1E3A63">
-                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="32" Foreground="#7DD3FC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Grid>
+                            <Ellipse Fill="#1E3A63"/>
+                            <TextBlock x:Name="TxtSidebarAvatarIcon" Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="32" Foreground="#7DD3FC" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Ellipse x:Name="ImgSidebarOwnerAvatar" Visibility="Collapsed">
+                                <Ellipse.Fill>
+                                    <ImageBrush x:Name="SidebarAvatarBrush" Stretch="UniformToFill"/>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                        </Grid>
                     </Border>
 
-                    <TextBlock x:Name="TxtSidebarOwnerName" Text="RAJESH SHARMA" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12,0,2"/>
-                    <TextBlock x:Name="TxtSidebarOwnerEmail" Text="rajesh.owner@gmail.com" Foreground="#94A3B8" FontSize="12" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TxtSidebarOwnerName" Text="OWNER" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,12,0,2"/>
+                    <TextBlock x:Name="TxtSidebarOwnerEmail" Text="owner@example.com" Foreground="#94A3B8" FontSize="12" HorizontalAlignment="Center"/>
                 </StackPanel>
 
                 <!-- Bottom Occupancy Widget & Logout -->
@@ -186,150 +192,343 @@
         </Border>
 
         <!-- MAIN WORKSPACE -->
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="26,22,26,26">
+        <Grid Grid.Column="1">
+            <ScrollViewer x:Name="OwnerWorkspaceScroll" VerticalScrollBarVisibility="Auto" Visibility="Visible">
+                <StackPanel Margin="26,22,26,26">
 
-                <!-- VIEW 1: DASHBOARD & MY PROPERTIES VIEW -->
-                <StackPanel x:Name="ViewDashboardSection" Visibility="Visible">
+                    <!-- ========================================================= -->
+                    <!-- VIEW 1: DASHBOARD VIEW                                    -->
+                    <!-- ========================================================= -->
+                    <StackPanel x:Name="ViewDashboardSection" Visibility="Visible">
 
-                    <!-- Top Search & Filter Pill Card -->
-                    <Border Background="White" CornerRadius="24" Padding="20" Effect="{StaticResource CardShadow}" Margin="0,0,0,20">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="12"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
+                        <!-- Top Search & Filter Pill Card -->
+                        <Border Background="White" CornerRadius="24" Padding="20" Effect="{StaticResource CardShadow}" Margin="0,0,0,20">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="12"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
 
-                            <!-- Row 1 -->
-                            <Grid Grid.Row="0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="2*"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="1.2*"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="1.2*"/>
-                                </Grid.ColumnDefinitions>
+                                <!-- Row 1 -->
+                                <Grid Grid.Row="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                    </Grid.ColumnDefinitions>
 
-                                <!-- Live Search Box -->
-                                <Border Grid.Column="0" Background="#EBF1F8" CornerRadius="20" Padding="14,6">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                        <TextBox x:Name="TxtSearchProperty" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="#14284B" FontSize="13" VerticalContentAlignment="Center" TextChanged="FilterControls_Changed"/>
-                                    </Grid>
-                                </Border>
+                                    <Border Grid.Column="0" Background="#EBF1F8" CornerRadius="20" Padding="14,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB" FontSize="14" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                            <TextBox x:Name="TxtSearchProperty" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="#14284B" FontSize="13" VerticalContentAlignment="Center" TextChanged="FilterControls_Changed"/>
+                                        </Grid>
+                                    </Border>
 
-                                <!-- Locality Filter ComboBox -->
-                                <Border Grid.Column="2" Background="#EBF1F8" CornerRadius="20" Padding="12,4">
-                                    <ComboBox x:Name="CmbLocalityFilter" Background="Transparent" BorderThickness="0" FontWeight="SemiBold" Foreground="#14284B" SelectedIndex="0" SelectionChanged="FilterControls_Changed">
-                                        <ComboBoxItem Content="ALL LOCALITIES"/>
-                                        <ComboBoxItem Content="Lanka, Varanasi"/>
-                                        <ComboBoxItem Content="Sigra, Varanasi"/>
-                                        <ComboBoxItem Content="Durgakund, Varanasi"/>
-                                        <ComboBoxItem Content="Bhelupur, Varanasi"/>
-                                    </ComboBox>
-                                </Border>
+                                    <Border Grid.Column="2" Background="#EBF1F8" CornerRadius="20" Padding="12,4">
+                                        <ComboBox x:Name="CmbLocalityFilter" Background="Transparent" BorderThickness="0" FontWeight="SemiBold" Foreground="#14284B" SelectedIndex="0" SelectionChanged="FilterControls_Changed">
+                                            <ComboBoxItem Content="ALL LOCALITIES"/>
+                                            <ComboBoxItem Content="Lanka, Varanasi"/>
+                                            <ComboBoxItem Content="Sigra, Varanasi"/>
+                                            <ComboBoxItem Content="Durgakund, Varanasi"/>
+                                            <ComboBoxItem Content="Bhelupur, Varanasi"/>
+                                        </ComboBox>
+                                    </Border>
 
-                                <!-- Pending Requests Badge Button -->
-                                <Button x:Name="BtnPendingRequestsPill" Grid.Column="4" Content="0 PENDING REQUESTS" Background="#EBF1F8" Foreground="#14284B" FontWeight="Bold" FontSize="12" Cursor="Hand" Click="NavRequests_Click">
-                                    <Button.Template>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" CornerRadius="20" Padding="14,10">
-                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                    <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                                    <TextBlock Text="{TemplateBinding Content}" VerticalAlignment="Center"/>
-                                                </StackPanel>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Button.Template>
-                                </Button>
+                                    <Button x:Name="BtnPendingRequestsPill" Grid.Column="4" Content="0 PENDING REQUESTS" Background="#EBF1F8" Foreground="#14284B" FontWeight="Bold" FontSize="12" Cursor="Hand" Click="NavRequests_Click">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="20" Padding="14,10">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                        <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="{TemplateBinding Content}" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Row 2 -->
+                                <Grid Grid.Row="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" Background="#EBF1F8" CornerRadius="20" Padding="4">
+                                        <UniformGrid Columns="3">
+                                            <Button x:Name="BtnCatAll" Content="ALL PROPERTIES" FontSize="11" FontWeight="Bold" Background="#14284B" Foreground="White" Cursor="Hand" Click="CategoryFilter_Click">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="8,7">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                            <Button x:Name="BtnCatPG" Content="PG ONLY" FontSize="11" FontWeight="SemiBold" Background="Transparent" Foreground="#475569" Cursor="Hand" Click="CategoryFilter_Click">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="8,7">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                            <Button x:Name="BtnCatHostel" Content="HOSTEL ONLY" FontSize="11" FontWeight="SemiBold" Background="Transparent" Foreground="#475569" Cursor="Hand" Click="CategoryFilter_Click">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="8,7">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </UniformGrid>
+                                    </Border>
+
+                                    <Border Grid.Column="2" Background="#EBF1F8" CornerRadius="20" Padding="12,4">
+                                        <ComboBox x:Name="CmbAcFilter" Background="Transparent" BorderThickness="0" FontWeight="SemiBold" Foreground="#14284B" SelectedIndex="0" SelectionChanged="FilterControls_Changed">
+                                            <ComboBoxItem Content="ALL ROOM TYPES"/>
+                                            <ComboBoxItem Content="AC"/>
+                                            <ComboBoxItem Content="Non-AC"/>
+                                        </ComboBox>
+                                    </Border>
+
+                                    <Button Grid.Column="4" Content="+ ADD NEW PROPERTY" Style="{StaticResource PillPrimaryButton}" Click="BtnAddNewProperty_Click"/>
+                                </Grid>
                             </Grid>
-                            <!-- Row 2 -->
-                            <Grid Grid.Row="2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="2*"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="1.2*"/>
-                                    <ColumnDefinition Width="12"/>
-                                    <ColumnDefinition Width="1.2*"/>
-                                </Grid.ColumnDefinitions>
+                        </Border>
 
-                                <!-- Segmented Category Toggle -->
-                                <Border Grid.Column="0" Background="#EBF1F8" CornerRadius="20" Padding="4">
+                        <!-- Section Title -->
+                        <Grid Margin="4,0,4,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="LISTED PROPERTIES" FontSize="16" FontWeight="Bold" Foreground="#14284B"/>
+                                <TextBlock x:Name="TxtResultCount" Text=" (0)" FontSize="16" FontWeight="Bold" Foreground="#2563EB"/>
+                            </StackPanel>
+
+                            <Button Content="RESET FILTERS" Style="{StaticResource PillSecondaryButton}" HorizontalAlignment="Right" Click="BtnResetFilters_Click"/>
+                        </Grid>
+
+                        <!-- 2-Column Workspace -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.9*"/>
+                                <ColumnDefinition Width="22"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- LEFT COLUMN: PROPERTY CARDS LIST -->
+                            <StackPanel Grid.Column="0">
+                                <ItemsControl x:Name="PropertiesItemsControl">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="White" CornerRadius="22" Padding="18" Margin="0,0,0,14" Effect="{StaticResource CardShadow}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Border Width="86" Height="86" CornerRadius="16" Background="#EBF1F8" Margin="0,0,16,0" ClipToBounds="True" VerticalAlignment="Center">
+                                                        <Grid>
+                                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                                <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="#2563EB" HorizontalAlignment="Center"/>
+                                                                <TextBlock Text="{Binding CategoryTag}" FontSize="9" FontWeight="Bold" Foreground="#14284B" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                                            </StackPanel>
+
+                                                            <Image Source="{Binding PrimaryImagePath}" Stretch="UniformToFill" Visibility="{Binding HasPrimaryImage, Converter={StaticResource BoolToVis}}"/>
+
+                                                            <Border Background="#CC14284B" VerticalAlignment="Bottom" Padding="4,2">
+                                                                <TextBlock Text="{Binding PhotoCountBadge}" Foreground="White" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                                            </Border>
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#14284B"/>
+                                                            <Border Background="#DBEAFE" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding PropertyType}" FontSize="10" FontWeight="Bold" Foreground="#1D4ED8"/>
+                                                            </Border>
+                                                            <Border Background="#E0F2FE" CornerRadius="10" Padding="8,2" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding FormattedRoomSize}" FontSize="10" FontWeight="Bold" Foreground="#0369A1"/>
+                                                            </Border>
+                                                        </StackPanel>
+
+                                                        <TextBlock FontSize="12" Foreground="#64748B" Margin="0,5,0,0">
+                                                            <Run Text="&#xE707;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB"/>
+                                                            <Run Text="{Binding Locality}"/>
+                                                            <Run Text="  •  "/>
+                                                            <Run Text="{Binding RoomType}"/>
+                                                            <Run Text=" ("/>
+                                                            <Run Text="{Binding AcType}"/>
+                                                            <Run Text=")"/>
+                                                        </TextBlock>
+
+                                                        <TextBlock Text="{Binding FacilitiesSummary}" FontSize="11" Foreground="#475569" Margin="0,4,0,0"/>
+
+                                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                            <Border Background="#F1F5F9" CornerRadius="10" Padding="10,3">
+                                                                <TextBlock Text="{Binding AvailabilityText}" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A"/>
+                                                            </Border>
+                                                            <Button Content="-" Width="24" Height="22" Margin="8,0,4,0" Background="#E2E8F0" FontWeight="Bold" Cursor="Hand" Click="BtnDecreaseRoom_Click" Tag="{Binding}"/>
+                                                            <Button Content="+" Width="24" Height="22" Background="#DBEAFE" Foreground="#1D4ED8" FontWeight="Bold" Cursor="Hand" Click="BtnIncreaseRoom_Click" Tag="{Binding}"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding FormattedRent}" FontSize="18" FontWeight="Bold" Foreground="#14284B" HorizontalAlignment="Right" Margin="0,0,0,10"/>
+
+                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                            <Button Content="Edit" Style="{StaticResource PillSecondaryButton}" Background="#EBF1F8" Margin="0,0,6,0" Click="BtnEditProperty_Click" Tag="{Binding}"/>
+                                                            <Button Content="Delete" Style="{StaticResource PillSecondaryButton}" Background="#FEE2E2" Foreground="#B91C1C" Click="BtnDeleteProperty_Click" Tag="{Binding}"/>
+                                                        </StackPanel>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <Border x:Name="EmptyPropertiesCard" Visibility="Collapsed" Background="White" CornerRadius="22" Padding="35" Effect="{StaticResource CardShadow}">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="No Matching Properties Found" FontSize="18" FontWeight="Bold" Foreground="#14284B" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="Try clearing your search filters or add a new PG/Hostel listing." FontSize="13" Foreground="#64748B" Margin="0,6,0,16" HorizontalAlignment="Center"/>
+                                        <Button Content="+ Add New Property" Style="{StaticResource PillPrimaryButton}" Width="180" Click="BtnAddNewProperty_Click"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- RIGHT COLUMN: DARK NAVY PORTFOLIO OVERVIEW CARD -->
+                            <Border x:Name="PortfolioStatsPanel" Grid.Column="2" Background="#14284B" CornerRadius="24" Padding="22" VerticalAlignment="Top" Effect="{StaticResource CardShadow}">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,18">
+                                        <TextBlock Text="PORTFOLIO OVERVIEW" Foreground="#7DD3FC" FontSize="11" FontWeight="Bold"/>
+                                        <TextBlock Text="LIVE STATS" Foreground="#38BDF8" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                    </Grid>
+
+                                    <Border Background="#1B3560" CornerRadius="16" Padding="15" Margin="0,0,0,12">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="TOTAL PROPERTIES" Foreground="#94A3B8" FontSize="10" FontWeight="SemiBold"/>
+                                                <TextBlock x:Name="TxtStatTotal" Text="0" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <Border Width="40" Height="40" CornerRadius="20" Background="#2563EB" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="#1B3560" CornerRadius="16" Padding="15" Margin="0,0,0,12">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="VACANT PROPERTIES" Foreground="#94A3B8" FontSize="10" FontWeight="SemiBold"/>
+                                                <TextBlock x:Name="TxtStatAvailable" Text="0" Foreground="#38BDF8" FontSize="26" FontWeight="Bold" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <Border Width="40" Height="40" CornerRadius="20" Background="#0284C7" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="#1B3560" CornerRadius="16" Padding="15" Margin="0,0,0,20">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="FULL PROPERTIES" Foreground="#94A3B8" FontSize="10" FontWeight="SemiBold"/>
+                                                <TextBlock x:Name="TxtStatOccupied" Text="0" Foreground="#93C5FD" FontSize="26" FontWeight="Bold" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <Border Width="40" Height="40" CornerRadius="20" Background="#1D4ED8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+
+                                    <TextBlock Text="QUICK STATUS FILTER" Foreground="#94A3B8" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <UniformGrid Columns="3">
-                                        <Button x:Name="BtnCatAll" Content="ALL PROPERTIES" FontSize="11" FontWeight="Bold" Background="#14284B" Foreground="White" Cursor="Hand" Click="CategoryFilter_Click">
+                                        <Button x:Name="BtnStatusAll" Content="ALL" FontSize="11" FontWeight="Bold" Background="#2563EB" Foreground="White" Margin="0,0,4,0" Cursor="Hand" Click="StatusFilter_Click">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="8,7">
-                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="14" Padding="6,8">
+                                                        <ContentPresenter HorizontalAlignment="Center"/>
                                                     </Border>
                                                 </ControlTemplate>
                                             </Button.Template>
                                         </Button>
-                                        <Button x:Name="BtnCatPG" Content="PG ONLY" FontSize="11" FontWeight="SemiBold" Background="Transparent" Foreground="#475569" Cursor="Hand" Click="CategoryFilter_Click">
+                                        <Button x:Name="BtnStatusVacant" Content="VACANT" FontSize="11" FontWeight="SemiBold" Background="#1B3560" Foreground="#CBD5E1" Margin="2,0" Cursor="Hand" Click="StatusFilter_Click">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="8,7">
-                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="14" Padding="6,8">
+                                                        <ContentPresenter HorizontalAlignment="Center"/>
                                                     </Border>
                                                 </ControlTemplate>
                                             </Button.Template>
                                         </Button>
-                                        <Button x:Name="BtnCatHostel" Content="HOSTEL ONLY" FontSize="11" FontWeight="SemiBold" Background="Transparent" Foreground="#475569" Cursor="Hand" Click="CategoryFilter_Click">
+                                        <Button x:Name="BtnStatusFull" Content="FULL" FontSize="11" FontWeight="SemiBold" Background="#1B3560" Foreground="#CBD5E1" Margin="4,0,0,0" Cursor="Hand" Click="StatusFilter_Click">
                                             <Button.Template>
                                                 <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="8,7">
-                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="14" Padding="6,8">
+                                                        <ContentPresenter HorizontalAlignment="Center"/>
                                                     </Border>
                                                 </ControlTemplate>
                                             </Button.Template>
                                         </Button>
                                     </UniformGrid>
-                                </Border>
-
-                                <!-- AC / Non-AC Filter -->
-                                <Border Grid.Column="2" Background="#EBF1F8" CornerRadius="20" Padding="12,4">
-                                    <ComboBox x:Name="CmbAcFilter" Background="Transparent" BorderThickness="0" FontWeight="SemiBold" Foreground="#14284B" SelectedIndex="0" SelectionChanged="FilterControls_Changed">
-                                        <ComboBoxItem Content="ALL ROOM TYPES"/>
-                                        <ComboBoxItem Content="AC"/>
-                                        <ComboBoxItem Content="Non-AC"/>
-                                    </ComboBox>
-                                </Border>
-
-                                <!-- Add Property CTA -->
-                                <Button Grid.Column="4" Content="+ ADD NEW PROPERTY" Style="{StaticResource PillPrimaryButton}" Click="BtnAddNewProperty_Click"/>
-                            </Grid>
+                                </StackPanel>
+                            </Border>
                         </Grid>
-                    </Border>
+                    </StackPanel>
 
-                    <!-- Section Title -->
-                    <Grid Margin="4,0,4,14">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="LISTED PROPERTIES" FontSize="16" FontWeight="Bold" Foreground="#14284B"/>
-                            <TextBlock x:Name="TxtResultCount" Text=" (3)" FontSize="16" FontWeight="Bold" Foreground="#2563EB"/>
-                        </StackPanel>
+                    <!-- ========================================================= -->
+                    <!-- VIEW 2:  MY PROPERTIES VIEW (SKETCH MATCH) -->
+                    <!-- ========================================================= -->
+                    <StackPanel x:Name="ViewMyPropertiesSection" Visibility="Collapsed">
 
-                        <Button Content="RESET FILTERS" Style="{StaticResource PillSecondaryButton}" HorizontalAlignment="Right" Click="BtnResetFilters_Click"/>
-                    </Grid>
+                        <!-- Top Hero Banner ("Welcome, To My Properties Section" + Pill Search Bar) -->
+                        <Border Height="235" CornerRadius="26" ClipToBounds="True" Margin="0,0,0,22" Effect="{StaticResource CardShadow}">
+                            <Grid>
+                                <Border>
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#0F172A" Offset="0"/>
+                                            <GradientStop Color="#14284B" Offset="0.55"/>
+                                            <GradientStop Color="#1E3A8A" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                                <Image Source="pack://application:,,,/Assets/hero_bg.jpg" Stretch="UniformToFill" Opacity="0.30"/>
+                                <Border Background="#660F172A"/>
 
-                    <!-- 2-Column Workspace -->
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.9*"/>
-                            <ColumnDefinition Width="22"/>
-                            <ColumnDefinition Width="1*"/>
-                        </Grid.ColumnDefinitions>
+                                <Grid Margin="32,20">
+                                    <!-- Top Right Add Property Pill -->
+                                    <Button Content="+ Add Property" HorizontalAlignment="Right" VerticalAlignment="Top" Background="#2563EB" Foreground="White" FontWeight="Bold" FontSize="12" Cursor="Hand" Click="BtnAddNewProperty_Click">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="16" Padding="14,7">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
 
-                        <!-- LEFT COLUMN: PROPERTY CARDS LIST -->
-                        <StackPanel Grid.Column="0">
-                            <ItemsControl x:Name="PropertiesItemsControl">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="White" CornerRadius="22" Padding="18" Margin="0,0,0,14" Effect="{StaticResource CardShadow}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="680">
+                                        <TextBlock Text="Welcome, To My Properties Section" FontSize="30" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" TextAlignment="Center"/>
+                                        <TextBlock Text="Manage your listed PGs &amp; hostels, update room vacancy, or edit property details anytime."
+                                                   FontSize="13" Foreground="#CBD5E1" HorizontalAlignment="Center" Margin="0,6,0,18"/>
+
+                                        <!-- White Pill Search Bar ("Search your Property" + "Search" button) -->
+                                        <Border Background="White" CornerRadius="28" Padding="7" Effect="{StaticResource CardShadow}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
@@ -337,238 +536,329 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
 
-                                                <!-- Left Photo Thumbnail / Default Icon Badge -->
-                                                <Border Width="86" Height="86" CornerRadius="16" Background="#EBF1F8" Margin="0,0,16,0" ClipToBounds="True" VerticalAlignment="Center">
-                                                    <Grid>
-                                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="24" Foreground="#2563EB" HorizontalAlignment="Center"/>
-                                                            <TextBlock Text="{Binding CategoryTag}" FontSize="9" FontWeight="Bold" Foreground="#14284B" HorizontalAlignment="Center" Margin="0,3,0,0"/>
-                                                        </StackPanel>
+                                                <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Foreground="#64748B" FontSize="15" VerticalAlignment="Center" Margin="14,0,10,0"/>
 
-                                                        <Image Source="{Binding PrimaryImagePath}" Stretch="UniformToFill" Visibility="{Binding HasPrimaryImage, Converter={StaticResource BoolToVis}}"/>
+                                                <Grid Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="TxtMyPropSearchPlaceholder" Text="Search your property by name or locality..." Foreground="#94A3B8" FontSize="13.5" IsHitTestVisible="False" VerticalAlignment="Center"/>
+                                                    <TextBox x:Name="TxtMyPropSearch" Background="Transparent" BorderThickness="0" FontSize="13.5" Foreground="#0F172A" VerticalContentAlignment="Center" TextChanged="TxtMyPropSearch_TextChanged"/>
+                                                </Grid>
 
-                                                        <Border Background="#CC14284B" VerticalAlignment="Bottom" Padding="4,2">
-                                                            <TextBlock Text="{Binding PhotoCountBadge}" Foreground="White" FontSize="9" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                                        </Border>
-                                                    </Grid>
-                                                </Border>
-
-                                                <!-- Middle Info -->
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#14284B"/>
-                                                        <Border Background="#DBEAFE" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding PropertyType}" FontSize="10" FontWeight="Bold" Foreground="#1D4ED8"/>
-                                                        </Border>
-                                                        <Border Background="#E0F2FE" CornerRadius="10" Padding="8,2" Margin="6,0,0,0" VerticalAlignment="Center">
-                                                            <TextBlock Text="{Binding FormattedRoomSize}" FontSize="10" FontWeight="Bold" Foreground="#0369A1"/>
-                                                        </Border>
-                                                    </StackPanel>
-
-                                                    <TextBlock FontSize="12" Foreground="#64748B" Margin="0,5,0,0">
-                                                        <Run Text="&#xE707;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB"/>
-                                                        <Run Text="{Binding Locality}"/>
-                                                        <Run Text="  •  "/>
-                                                        <Run Text="{Binding RoomType}"/>
-                                                        <Run Text=" ("/>
-                                                        <Run Text="{Binding AcType}"/>
-                                                        <Run Text=")"/>
-                                                    </TextBlock>
-
-                                                    <TextBlock Text="{Binding FacilitiesSummary}" FontSize="11" Foreground="#475569" Margin="0,4,0,0"/>
-
-                                                    <!-- Quick Availability Adjuster -->
-                                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                                        <Border Background="#F1F5F9" CornerRadius="10" Padding="10,3">
-                                                            <TextBlock Text="{Binding AvailabilityText}" FontSize="11" FontWeight="SemiBold" Foreground="#0F172A"/>
-                                                        </Border>
-                                                        <Button Content="-" Width="24" Height="22" Margin="8,0,4,0" Background="#E2E8F0" FontWeight="Bold" Cursor="Hand" Click="BtnDecreaseRoom_Click" Tag="{Binding}"/>
-                                                        <Button Content="+" Width="24" Height="22" Background="#DBEAFE" Foreground="#1D4ED8" FontWeight="Bold" Cursor="Hand" Click="BtnIncreaseRoom_Click" Tag="{Binding}"/>
-                                                    </StackPanel>
-                                                </StackPanel>
-
-                                                <!-- Right Rent & Actions -->
-                                                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding FormattedRent}" FontSize="18" FontWeight="Bold" Foreground="#14284B" HorizontalAlignment="Right" Margin="0,0,0,10"/>
-
-                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                                        <Button Content="Edit" Style="{StaticResource PillSecondaryButton}" Background="#EBF1F8" Margin="0,0,6,0" Click="BtnEditProperty_Click" Tag="{Binding}"/>
-                                                        <Button Content="Delete" Style="{StaticResource PillSecondaryButton}" Background="#FEE2E2" Foreground="#B91C1C" Click="BtnDeleteProperty_Click" Tag="{Binding}"/>
-                                                    </StackPanel>
-                                                </StackPanel>
+                                                <Button Grid.Column="2" Content="Search" Background="#14284B" Foreground="White" FontWeight="Bold" FontSize="13" Cursor="Hand" Click="BtnMyPropSearch_Click">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}" CornerRadius="20" Padding="24,10">
+                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
                                             </Grid>
                                         </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
 
-                            <!-- Empty State when no filter matches -->
-                            <Border x:Name="EmptyPropertiesCard" Visibility="Collapsed" Background="White" CornerRadius="22" Padding="35" Effect="{StaticResource CardShadow}">
-                                <StackPanel HorizontalAlignment="Center">
-                                    <TextBlock Text="No Matching Properties Found" FontSize="18" FontWeight="Bold" Foreground="#14284B" HorizontalAlignment="Center"/>
-                                    <TextBlock Text="Try clearing your search filters or add a new PG/Hostel listing." FontSize="13" Foreground="#64748B" Margin="0,6,0,16" HorizontalAlignment="Center"/>
-                                    <Button Content="+ Add New Property" Style="{StaticResource PillPrimaryButton}" Width="180" Click="BtnAddNewProperty_Click"/>
+                        <!-- Subheader Row -->
+                        <Grid Margin="4,0,4,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="YOUR PROPERTY CARDS" FontSize="16" FontWeight="Bold" Foreground="#14284B"/>
+                                <TextBlock x:Name="TxtMyPropCardsCount" Text=" (0)" FontSize="16" FontWeight="Bold" Foreground="#2563EB"/>
+                            </StackPanel>
+
+                            <Button Content="↺ Show All" Style="{StaticResource PillSecondaryButton}" HorizontalAlignment="Right" Click="BtnResetMyPropSearch_Click"/>
+                        </Grid>
+
+                        <!-- 3-Column Visual Property Cards Grid (Matching Sketch: Image Top + Delete & Edit Buttons Bottom) -->
+                        <ItemsControl x:Name="MyPropertiesCardsControl">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="White" CornerRadius="22" Margin="0,0,18,18" ClipToBounds="True" Effect="{StaticResource CardShadow}">
+                                        <StackPanel>
+                                            <!-- Top Photo Banner -->
+                                            <Grid Height="165" Background="#DCE7F5">
+                                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                    <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="#2563EB" HorizontalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding PropertyType}" FontSize="11" FontWeight="Bold" Foreground="#14284B" Margin="0,4,0,0"/>
+                                                </StackPanel>
+
+                                                <Image Source="{Binding PrimaryImagePath}" Stretch="UniformToFill" Visibility="{Binding HasPrimaryImage, Converter={StaticResource BoolToVis}}"/>
+
+                                                <!-- Top Left Pill Badges -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12">
+                                                    <Border Background="#CC14284B" CornerRadius="12" Padding="10,4" Margin="0,0,6,0">
+                                                        <TextBlock Text="{Binding PropertyType}" Foreground="White" FontSize="10.5" FontWeight="Bold"/>
+                                                    </Border>
+                                                    <Border Background="#CC2563EB" CornerRadius="12" Padding="10,4">
+                                                        <TextBlock Text="{Binding AcType}" Foreground="White" FontSize="10.5" FontWeight="Bold"/>
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <!-- Top Right Photo Count Pill -->
+                                                <Border Background="#CC0F172A" CornerRadius="12" Padding="9,4" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12">
+                                                    <TextBlock Text="{Binding PhotoCountBadge}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Middle Details -->
+                                            <StackPanel Margin="16,14,16,10">
+                                                <Grid>
+                                                    <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#14284B" TextTrimming="CharacterEllipsis" Margin="0,0,80,0"/>
+                                                    <TextBlock Text="{Binding FormattedRent}" FontSize="15.5" FontWeight="Bold" Foreground="#2563EB" HorizontalAlignment="Right"/>
+                                                </Grid>
+
+                                                <TextBlock FontSize="12" Foreground="#64748B" Margin="0,4,0,6">
+                                                    <Run Text="&#xE707;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB"/>
+                                                    <Run Text="{Binding Locality}"/>
+                                                    <Run Text=" • "/>
+                                                    <Run Text="{Binding RoomType}"/>
+                                                </TextBlock>
+
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border Background="#F0FDF4" CornerRadius="10" Padding="9,3">
+                                                        <TextBlock Text="{Binding AvailabilityText}" FontSize="11" FontWeight="SemiBold" Foreground="#15803D"/>
+                                                    </Border>
+                                                    <Button Content="-" Width="22" Height="21" Margin="8,0,4,0" Background="#E2E8F0" FontWeight="Bold" Cursor="Hand" Click="BtnDecreaseRoom_Click" Tag="{Binding}"/>
+                                                    <Button Content="+" Width="22" Height="21" Background="#DBEAFE" Foreground="#1D4ED8" FontWeight="Bold" Cursor="Hand" Click="BtnIncreaseRoom_Click" Tag="{Binding}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <!-- Bottom Footer Bar: Delete Button (Left) & Edit Button (Right) -->
+                                            <Border BorderBrush="#F1F5F9" BorderThickness="0,1,0,0" Background="#F8FAFC" Padding="16,11">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="10"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- Delete Button -->
+                                                    <Button Grid.Column="0" Content="Delete" Background="#FEE2E2" Foreground="#B91C1C" FontWeight="Bold" FontSize="12" Cursor="Hand" Click="BtnDeleteProperty_Click" Tag="{Binding}">
+                                                        <Button.Template>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border x:Name="delBd" Background="{TemplateBinding Background}" CornerRadius="14" Padding="0,8">
+                                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="delBd" Property="Background" Value="#FECACA"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Button.Template>
+                                                    </Button>
+
+                                                    <!-- Edit Button -->
+                                                    <Button Grid.Column="2" Content="Edit" Background="#14284B" Foreground="White" FontWeight="Bold" FontSize="12" Cursor="Hand" Click="BtnEditProperty_Click" Tag="{Binding}">
+                                                        <Button.Template>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Border x:Name="editBd" Background="{TemplateBinding Background}" CornerRadius="14" Padding="0,8">
+                                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                                        <Setter TargetName="editBd" Property="Background" Value="#2563EB"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Button.Template>
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Empty State for My Properties -->
+                        <Border x:Name="EmptyMyPropertiesCard" Visibility="Collapsed" Background="White" CornerRadius="22" Padding="35" Effect="{StaticResource CardShadow}">
+                            <StackPanel HorizontalAlignment="Center">
+                                <TextBlock Text="No Properties Match Your Search" FontSize="18" FontWeight="Bold" Foreground="#14284B" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Try searching with another property name or add a new property." FontSize="13" Foreground="#64748B" Margin="0,6,0,16" HorizontalAlignment="Center"/>
+                                <Button Content="Show All Properties" Style="{StaticResource PillPrimaryButton}" Width="180" Click="BtnResetMyPropSearch_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- ========================================================= -->
+                    <!-- VIEW 3: BOOKING REQUESTS VIEW                             -->
+                    <!-- ========================================================= -->
+                    <StackPanel x:Name="ViewRequestsSection" Visibility="Collapsed">
+                        <TextBlock Text="STUDENT BOOKING REQUESTS" FontSize="22" FontWeight="Bold" Foreground="#14284B" Margin="0,0,0,4"/>
+                        <TextBlock Text="Review accommodation inquiries from students and update request status." FontSize="13" Foreground="#64748B" Margin="0,0,0,20"/>
+
+                        <ItemsControl x:Name="RequestsItemsControl">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="White" CornerRadius="20" Padding="20" Margin="0,0,0,14" Effect="{StaticResource CardShadow}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding StudentName}" FontSize="16" FontWeight="Bold" Foreground="#14284B"/>
+                                                    <Border Background="#EBF1F8" CornerRadius="10" Padding="10,3" Margin="10,0,0,0">
+                                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="Bold" Foreground="#2563EB"/>
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <TextBlock FontSize="12" Foreground="#475569" Margin="0,5,0,0">
+                                                    <Run Text="{Binding CollegeCourse}"/>
+                                                    <Run Text="  •  Phone: "/>
+                                                    <Run Text="{Binding StudentPhone}" FontWeight="SemiBold"/>
+                                                </TextBlock>
+
+                                                <TextBlock FontSize="13" Foreground="#14284B" Margin="0,6,0,0">
+                                                    <Run Text="Interested in: " Foreground="#64748B"/>
+                                                    <Run Text="{Binding PropertyName}" FontWeight="Bold"/>
+                                                    <Run Text=" ("/>
+                                                    <Run Text="{Binding PreferredRoom}"/>
+                                                    <Run Text=")"/>
+                                                </TextBlock>
+
+                                                <TextBlock Text="{Binding Remarks}" FontSize="12" FontStyle="Italic" Foreground="#64748B" Margin="0,4,0,0"/>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsPending, Converter={StaticResource BoolToVis}}">
+                                                <Button Content="Approve" Style="{StaticResource PillPrimaryButton}" Background="#16A34A" Margin="0,0,8,0" Click="BtnApproveRequest_Click" Tag="{Binding}"/>
+                                                <Button Content="Reject" Style="{StaticResource PillSecondaryButton}" Background="#FEE2E2" Foreground="#B91C1C" Click="BtnRejectRequest_Click" Tag="{Binding}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ========================================================= -->
+            <!-- VIEW 4: DARK OBSIDIAN GLASSMORPHISM OWNER PROFILE         -->
+            <!-- ========================================================= -->
+            <Grid x:Name="ViewProfileSection" Visibility="Collapsed">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#090D16" Offset="0"/>
+                        <GradientStop Color="#111827" Offset="0.55"/>
+                        <GradientStop Color="#0B192C" Offset="1"/>
+                    </LinearGradientBrush>
+                </Grid.Background>
+
+                <Image Source="pack://application:,,,/Assets/hero_bg.jpg" Stretch="UniformToFill" Opacity="0.16"/>
+
+                <Border MaxWidth="920" Margin="42,36" VerticalAlignment="Center" CornerRadius="26"
+                        Background="#1EFFFFFF" BorderBrush="#38FFFFFF" BorderThickness="1.5" Padding="38,34" Effect="{StaticResource CardShadow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="1.45*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,22,0">
+                            <Grid Width="136" Height="136" HorizontalAlignment="Center">
+                                <Ellipse Width="132" Height="132" Fill="#1E293B" Stroke="#38BDF8" StrokeThickness="2.5"/>
+                                <TextBlock x:Name="TxtOwnerProfileDefaultIcon" Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="56" Foreground="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse x:Name="ImgOwnerProfileAvatar" Width="127" Height="127" Visibility="Collapsed">
+                                    <Ellipse.Fill>
+                                        <ImageBrush x:Name="ProfileAvatarBrush" Stretch="UniformToFill"/>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+
+                                <Button Width="38" Height="38" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="Hand" ToolTip="Upload Profile Photo" Click="BtnUploadOwnerPhoto_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="#2563EB" BorderBrush="#0F172A" BorderThickness="2" CornerRadius="19">
+                                                <TextBlock Text="&#xE722;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </Grid>
+
+                            <TextBlock x:Name="TxtOwnerCardName" Text="Owner Name" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,14,0,2"/>
+                            <TextBlock Text="Verified Property Owner" FontSize="13" Foreground="#38BDF8" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+
+                            <Border Background="#22FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="16" Padding="16,8" MaxWidth="250">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" Foreground="#38BDF8" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock x:Name="TxtOwnerCardPropsBadge" Text="PG &amp; Hostel Partner" FontSize="11.5" FontWeight="SemiBold" Foreground="#E2E8F0" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
 
-                        <!-- RIGHT COLUMN: DARK NAVY PORTFOLIO OVERVIEW CARD -->
-                        <!-- RIGHT COLUMN: DARK NAVY PORTFOLIO OVERVIEW CARD -->
-                        <Border x:Name="PortfolioStatsPanel" Grid.Column="2" Background="#14284B" CornerRadius="24" Padding="22" VerticalAlignment="Top" Effect="{StaticResource CardShadow}">
-                            <StackPanel>
-                                <Grid Margin="0,0,0,18">
-                                    <TextBlock Text="PORTFOLIO OVERVIEW" Foreground="#7DD3FC" FontSize="11" FontWeight="Bold"/>
-                                    <TextBlock Text="LIVE STATS" Foreground="#38BDF8" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
-                                </Grid>
+                        <Border Grid.Column="1" Width="1.5" Background="#33FFFFFF" Margin="8,10,30,10"/>
 
-                                <!-- Total Properties -->
-                                <Border Background="#1B3560" CornerRadius="16" Padding="15" Margin="0,0,0,12">
-                                    <Grid>
-                                        <StackPanel>
-                                            <TextBlock Text="TOTAL PROPERTIES" Foreground="#94A3B8" FontSize="10" FontWeight="SemiBold"/>
-                                            <TextBlock x:Name="TxtStatTotal" Text="3" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                        <Border Width="40" Height="40" CornerRadius="20" Background="#2563EB" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </Grid>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+                                <Border Width="34" Height="34" CornerRadius="17" Background="#26FFFFFF" Margin="0,0,10,0">
+                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Foreground="#38BDF8" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-
-                                <!-- Available Properties -->
-                                <Border Background="#1B3560" CornerRadius="16" Padding="15" Margin="0,0,0,12">
-                                    <Grid>
-                                        <StackPanel>
-                                            <TextBlock Text="VACANT PROPERTIES" Foreground="#94A3B8" FontSize="10" FontWeight="SemiBold"/>
-                                            <TextBlock x:Name="TxtStatAvailable" Text="2" Foreground="#38BDF8" FontSize="26" FontWeight="Bold" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                        <Border Width="40" Height="40" CornerRadius="20" Background="#0284C7" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </Grid>
-                                </Border>
-
-                                <!-- Occupied / Full Properties -->
-                                <Border Background="#1B3560" CornerRadius="16" Padding="15" Margin="0,0,0,20">
-                                    <Grid>
-                                        <StackPanel>
-                                            <TextBlock Text="FULL PROPERTIES" Foreground="#94A3B8" FontSize="10" FontWeight="SemiBold"/>
-                                            <TextBlock x:Name="TxtStatOccupied" Text="1" Foreground="#93C5FD" FontSize="26" FontWeight="Bold" Margin="0,2,0,0"/>
-                                        </StackPanel>
-                                        <Border Width="40" Height="40" CornerRadius="20" Background="#1D4ED8" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" Foreground="White" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </Grid>
-                                </Border>
-
-                                <!-- Quick Status Filter Pills -->
-                                <TextBlock Text="QUICK STATUS FILTER" Foreground="#94A3B8" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
-                                <UniformGrid Columns="3">
-                                    <Button x:Name="BtnStatusAll" Content="ALL" FontSize="11" FontWeight="Bold" Background="#2563EB" Foreground="White" Margin="0,0,4,0" Cursor="Hand" Click="StatusFilter_Click">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="14" Padding="6,8">
-                                                    <ContentPresenter HorizontalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                    </Button>
-                                    <Button x:Name="BtnStatusVacant" Content="VACANT" FontSize="11" FontWeight="SemiBold" Background="#1B3560" Foreground="#CBD5E1" Margin="2,0" Cursor="Hand" Click="StatusFilter_Click">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="14" Padding="6,8">
-                                                    <ContentPresenter HorizontalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                    </Button>
-                                    <Button x:Name="BtnStatusFull" Content="FULL" FontSize="11" FontWeight="SemiBold" Background="#1B3560" Foreground="#CBD5E1" Margin="4,0,0,0" Cursor="Hand" Click="StatusFilter_Click">
-                                        <Button.Template>
-                                            <ControlTemplate TargetType="Button">
-                                                <Border Background="{TemplateBinding Background}" CornerRadius="14" Padding="6,8">
-                                                    <ContentPresenter HorizontalAlignment="Center"/>
-                                                </Border>
-                                            </ControlTemplate>
-                                        </Button.Template>
-                                    </Button>
-                                </UniformGrid>
+                                <TextBlock Text="Owner Profile" FontSize="22" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </Border>
-                    </Grid>
-                </StackPanel>
 
-                <!-- VIEW 2: BOOKING REQUESTS VIEW -->
-                <StackPanel x:Name="ViewRequestsSection" Visibility="Collapsed">
-                    <TextBlock Text="STUDENT BOOKING REQUESTS" FontSize="22" FontWeight="Bold" Foreground="#14284B" Margin="0,0,0,4"/>
-                    <TextBlock Text="Review accommodation inquiries from students and update request status." FontSize="13" Foreground="#64748B" Margin="0,0,0,20"/>
-
-                    <ItemsControl x:Name="RequestsItemsControl">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="White" CornerRadius="20" Padding="20" Margin="0,0,0,14" Effect="{StaticResource CardShadow}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding StudentName}" FontSize="16" FontWeight="Bold" Foreground="#14284B"/>
-                                                <Border Background="#EBF1F8" CornerRadius="10" Padding="10,3" Margin="10,0,0,0">
-                                                    <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="Bold" Foreground="#2563EB"/>
-                                                </Border>
-                                            </StackPanel>
-
-                                            <TextBlock FontSize="12" Foreground="#475569" Margin="0,5,0,0">
-                                                <Run Text="{Binding CollegeCourse}"/>
-                                                <Run Text="  •  Phone: "/>
-                                                <Run Text="{Binding StudentPhone}" FontWeight="SemiBold"/>
-                                            </TextBlock>
-
-                                            <TextBlock FontSize="13" Foreground="#14284B" Margin="0,6,0,0">
-                                                <Run Text="Interested in: " Foreground="#64748B"/>
-                                                <Run Text="{Binding PropertyName}" FontWeight="Bold"/>
-                                                <Run Text=" ("/>
-                                                <Run Text="{Binding PreferredRoom}"/>
-                                                <Run Text=")"/>
-                                            </TextBlock>
-
-                                            <TextBlock Text="{Binding Remarks}" FontSize="12" FontStyle="Italic" Foreground="#64748B" Margin="0,4,0,0"/>
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding IsPending, Converter={StaticResource BoolToVis}}">
-                                            <Button Content="Approve" Style="{StaticResource PillPrimaryButton}" Background="#16A34A" Margin="0,0,8,0" Click="BtnApproveRequest_Click" Tag="{Binding}"/>
-                                            <Button Content="Reject" Style="{StaticResource PillSecondaryButton}" Background="#FEE2E2" Foreground="#B91C1C" Click="BtnRejectRequest_Click" Tag="{Binding}"/>
-                                        </StackPanel>
-                                    </Grid>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="145"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Full Name" FontSize="13.5" FontWeight="SemiBold" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                                <Border Grid.Column="1" Background="#1E293B" BorderBrush="#475569" BorderThickness="1" CornerRadius="14" Padding="14,7">
+                                    <TextBox x:Name="TxtProfileName" Background="Transparent" BorderThickness="0" FontSize="13.5" FontWeight="SemiBold" Foreground="White" CaretBrush="White"/>
                                 </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+                            </Grid>
 
-                <!-- VIEW 3: MY PROFILE VIEW -->
-                <StackPanel x:Name="ViewProfileSection" Visibility="Collapsed" MaxWidth="650" HorizontalAlignment="Left">
-                    <TextBlock Text="OWNER PROFILE SETTINGS" FontSize="22" FontWeight="Bold" Foreground="#14284B" Margin="0,0,0,4"/>
-                    <TextBlock Text="Keep your contact details updated so students can reach you regarding properties." FontSize="13" Foreground="#64748B" Margin="0,0,0,20"/>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="145"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Email Address" FontSize="13.5" FontWeight="SemiBold" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                                <Border Grid.Column="1" Background="#1E293B" BorderBrush="#475569" BorderThickness="1" CornerRadius="14" Padding="14,7">
+                                    <TextBox x:Name="TxtProfileEmail" Background="Transparent" BorderThickness="0" FontSize="13.5" FontWeight="SemiBold" Foreground="White" CaretBrush="White"/>
+                                </Border>
+                            </Grid>
 
-                    <Border Background="White" CornerRadius="22" Padding="26" Effect="{StaticResource CardShadow}">
-                        <StackPanel>
-                            <TextBlock Text="Full Name" FontSize="12" FontWeight="SemiBold" Foreground="#1E3A5F" Margin="0,0,0,5"/>
-                            <TextBox x:Name="TxtProfileName" Text="Rajesh Sharma" Height="40" Padding="12,8" Margin="0,0,0,14"/>
+                            <Grid Margin="0,0,0,22">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="145"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Mobile Number" FontSize="13.5" FontWeight="SemiBold" Foreground="#E2E8F0" VerticalAlignment="Center"/>
+                                <Border Grid.Column="1" Background="#1E293B" BorderBrush="#475569" BorderThickness="1" CornerRadius="14" Padding="14,7">
+                                    <TextBox x:Name="TxtProfilePhone" Background="Transparent" BorderThickness="0" FontSize="13.5" FontWeight="SemiBold" Foreground="White" CaretBrush="White"/>
+                                </Border>
+                            </Grid>
 
-                            <TextBlock Text="Email Address" FontSize="12" FontWeight="SemiBold" Foreground="#1E3A5F" Margin="0,0,0,5"/>
-                            <TextBox x:Name="TxtProfileEmail" Text="rajesh.owner@gmail.com" Height="40" Padding="12,8" Margin="0,0,0,14"/>
-
-                            <TextBlock Text="Mobile Number (Displayed to Students)" FontSize="12" FontWeight="SemiBold" Foreground="#1E3A5F" Margin="0,0,0,5"/>
-                            <TextBox x:Name="TxtProfilePhone" Text="+91 98390 45120" Height="40" Padding="12,8" Margin="0,0,0,20"/>
-
-                            <Button Content="Save Profile Changes" Style="{StaticResource PillPrimaryButton}" Width="190" HorizontalAlignment="Left" Click="BtnSaveProfile_Click"/>
+                            <Button Content="✎  Save Profile Changes" Width="210" Height="42" HorizontalAlignment="Center" Cursor="Hand" Click="BtnSaveProfile_Click">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border CornerRadius="21" Effect="{StaticResource CardShadow}">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#1E293B" Offset="0"/>
+                                                    <GradientStop Color="#2563EB" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextBlock.Foreground="White" TextBlock.FontWeight="Bold" TextBlock.FontSize="13.5"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
                         </StackPanel>
-                    </Border>
-                </StackPanel>
-
-            </StackPanel>
-        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
     </Grid>
 </Window>

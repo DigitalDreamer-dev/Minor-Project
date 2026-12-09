@@ -155,6 +155,30 @@ namespace PGHostelLocator
                 }
             }
         }
+        public static void UpdateOwnerProfile(int userId, string fullName, string email, string phone, string imagePath)
+        {
+            using (SqlConnection conn = GetConnection())
+            {
+                conn.Open();
+                string sql = @"
+                    UPDATE dbo.Users
+                    SET FullName = @Name,
+                        Email = @Email,
+                        Phone = @Phone,
+                        ProfileImagePath = @Img
+                    WHERE UserId = @Id;";
+
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Name", fullName);
+                    cmd.Parameters.AddWithValue("@Email", email);
+                    cmd.Parameters.AddWithValue("@Phone", phone);
+                    cmd.Parameters.AddWithValue("@Img", string.IsNullOrWhiteSpace(imagePath) ? (object)DBNull.Value : imagePath);
+                    cmd.Parameters.AddWithValue("@Id", userId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
 
         public static List<PropertyItem> GetAllProperties(int? ownerId = null)
         {

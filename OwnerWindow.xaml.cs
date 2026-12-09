@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;
 
 namespace PGHostelLocator
 {
@@ -11,10 +14,12 @@ namespace PGHostelLocator
     {
         private ObservableCollection<PropertyItem> _allProperties;
         private ObservableCollection<PropertyItem> _filteredProperties;
+        private ObservableCollection<PropertyItem> _myPropertiesGridList;
         private ObservableCollection<BookingRequestItem> _bookingRequests;
 
         private string _selectedCategory = "ALL"; // ALL, PG, HOSTEL
         private string _selectedStatus = "ALL";   // ALL, VACANT, FULL
+        private string _selectedOwnerImagePath = "";
 
         public OwnerWindow()
         {
@@ -22,6 +27,7 @@ namespace PGHostelLocator
             LoadOwnerProfileHeader();
             LoadOwnerDataFromDb();
             ApplyFiltersAndStats();
+            ApplyMyPropertiesSearch();
         }
 
         private void LoadOwnerProfileHeader()
@@ -33,6 +39,35 @@ namespace PGHostelLocator
                 TxtProfileName.Text = SessionManager.FullName;
                 TxtProfileEmail.Text = SessionManager.Email;
                 TxtProfilePhone.Text = SessionManager.Phone;
+                TxtOwnerCardName.Text = SessionManager.FullName;
+
+                if (!string.IsNullOrWhiteSpace(SessionManager.ProfileImagePath) && File.Exists(SessionManager.ProfileImagePath))
+                {
+                    _selectedOwnerImagePath = SessionManager.ProfileImagePath;
+                    ApplyOwnerAvatarImage(_selectedOwnerImagePath);
+                }
+            }
+        }
+
+        private void ApplyOwnerAvatarImage(string path)
+        {
+            try
+            {
+                var bmp = new BitmapImage(new Uri(path));
+                ProfileAvatarBrush.ImageSource = bmp;
+                ImgOwnerProfileAvatar.Visibility = Visibility.Visible;
+                TxtOwnerProfileDefaultIcon.Visibility = Visibility.Collapsed;
+
+                SidebarAvatarBrush.ImageSource = bmp;
+                ImgSidebarOwnerAvatar.Visibility = Visibility.Visible;
+                TxtSidebarAvatarIcon.Visibility = Visibility.Collapsed;
+            }
+            catch
+            {
+                ImgOwnerProfileAvatar.Visibility = Visibility.Collapsed;
+                TxtOwnerProfileDefaultIcon.Visibility = Visibility.Visible;
+                ImgSidebarOwnerAvatar.Visibility = Visibility.Collapsed;
+                TxtSidebarAvatarIcon.Visibility = Visibility.Visible;
             }
         }
 
@@ -42,7 +77,10 @@ namespace PGHostelLocator
             var dbProps = DatabaseHelper.GetAllProperties(ownerId);
             _allProperties = new ObservableCollection<PropertyItem>(dbProps);
             _filteredProperties = new ObservableCollection<PropertyItem>(_allProperties);
+            _myPropertiesGridList = new ObservableCollection<PropertyItem>(_allProperties);
+
             PropertiesItemsControl.ItemsSource = _filteredProperties;
+            MyPropertiesCardsControl.ItemsSource = _myPropertiesGridList;
 
             _bookingRequests = new ObservableCollection<BookingRequestItem>(DatabaseHelper.GetOwnerRequests(ownerId));
             RequestsItemsControl.ItemsSource = _bookingRequests;
@@ -64,7 +102,11 @@ namespace PGHostelLocator
 
                 bool matchLocality = locality == "ALL LOCALITIES" || p.Locality.Equals(locality, StringComparison.OrdinalIgnoreCase);
                 bool matchCategory = _selectedCategory == "ALL" || p.CategoryTag == _selectedCategory;
-                bool matchAc = acFilter == "ALL ROOM TYPES" || p.AcType.Contains(acFilter);
+
+                bool matchAc = acFilter == "ALL ROOM TYPES" ||
+                               (acFilter == "AC" && p.AcType != null && p.AcType.Contains("AC") && !p.AcType.Equals("Non-AC", StringComparison.OrdinalIgnoreCase)) ||
+                               (acFilter == "Non-AC" && p.AcType != null && p.AcType.Contains("Non-AC"));
+
                 bool matchStatus = _selectedStatus == "ALL" ||
                                    (_selectedStatus == "VACANT" && p.AvailableRooms > 0) ||
                                    (_selectedStatus == "FULL" && p.AvailableRooms == 0);
@@ -79,7 +121,6 @@ namespace PGHostelLocator
             TxtResultCount.Text = $" ({_filteredProperties.Count})";
             EmptyPropertiesCard.Visibility = _filteredProperties.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-            // Update Portfolio Stats
             int total = _allProperties.Count;
             int vacant = _allProperties.Count(p => p.AvailableRooms > 0);
             int full = _allProperties.Count(p => p.AvailableRooms == 0);
@@ -87,6 +128,7 @@ namespace PGHostelLocator
             TxtStatTotal.Text = total.ToString();
             TxtStatAvailable.Text = vacant.ToString();
             TxtStatOccupied.Text = full.ToString();
+            TxtOwnerCardPropsBadge.Text = $"{total} Listed Properties";
 
             int totalRooms = _allProperties.Sum(p => p.TotalRooms);
             int occupiedRooms = _allProperties.Sum(p => p.TotalRooms - p.AvailableRooms);
@@ -97,6 +139,38 @@ namespace PGHostelLocator
             int pendingCount = _bookingRequests != null ? _bookingRequests.Count(r => r.IsPending) : 0;
             BtnPendingRequestsPill.Content = $"{pendingCount} PENDING REQUESTS";
         }
+
+        // --- MY PROPERTIES HERO SEARCH ---
+        private void ApplyMyPropertiesSearch()
+        {
+            if (_allProperties == null || _myPropertiesGridList == null) return;
+
+            string q = (TxtMyPropSearch?.Text ?? "").Trim().ToLower();
+            TxtMyPropSearchPlaceholder.Visibility = string.IsNullOrEmpty(TxtMyPropSearch?.Text) ? Visibility.Visible : Visibility.Collapsed;
+
+            var matched = _allProperties.Where(p =>
+                string.IsNullOrEmpty(q) ||
+                p.Name.ToLower().Contains(q) ||
+                p.Locality.ToLower().Contains(q) ||
+                p.PropertyType.ToLower().Contains(q) ||
+                p.AcType.ToLower().Contains(q)).ToList();
+
+            _myPropertiesGridList.Clear();
+            foreach (var item in matched)
+                _myPropertiesGridList.Add(item);
+
+            TxtMyPropCardsCount.Text = $" ({_myPropertiesGridList.Count})";
+            EmptyMyPropertiesCard.Visibility = _myPropertiesGridList.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void TxtMyPropSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplyMyPropertiesSearch();
+        private void BtnMyPropSearch_Click(object sender, RoutedEventArgs e) => ApplyMyPropertiesSearch();
+        private void BtnResetMyPropSearch_Click(object sender, RoutedEventArgs e)
+        {
+            TxtMyPropSearch.Text = "";
+            ApplyMyPropertiesSearch();
+        }
+
         // --- SIDEBAR NAVIGATION ---
         private void SetActiveNav(Button activeBtn)
         {
@@ -115,8 +189,10 @@ namespace PGHostelLocator
         private void NavDashboard_Click(object sender, RoutedEventArgs e)
         {
             SetActiveNav(NavDashboard);
+            OwnerWorkspaceScroll.Visibility = Visibility.Visible;
             ViewDashboardSection.Visibility = Visibility.Visible;
             PortfolioStatsPanel.Visibility = Visibility.Visible;
+            ViewMyPropertiesSection.Visibility = Visibility.Collapsed;
             ViewRequestsSection.Visibility = Visibility.Collapsed;
             ViewProfileSection.Visibility = Visibility.Collapsed;
         }
@@ -124,16 +200,20 @@ namespace PGHostelLocator
         private void NavProperties_Click(object sender, RoutedEventArgs e)
         {
             SetActiveNav(NavProperties);
-            ViewDashboardSection.Visibility = Visibility.Visible;
-            PortfolioStatsPanel.Visibility = Visibility.Collapsed;
+            OwnerWorkspaceScroll.Visibility = Visibility.Visible;
+            ViewDashboardSection.Visibility = Visibility.Collapsed;
+            ViewMyPropertiesSection.Visibility = Visibility.Visible;
             ViewRequestsSection.Visibility = Visibility.Collapsed;
             ViewProfileSection.Visibility = Visibility.Collapsed;
+            ApplyMyPropertiesSearch();
         }
 
         private void NavRequests_Click(object sender, RoutedEventArgs e)
         {
             SetActiveNav(NavRequests);
+            OwnerWorkspaceScroll.Visibility = Visibility.Visible;
             ViewDashboardSection.Visibility = Visibility.Collapsed;
+            ViewMyPropertiesSection.Visibility = Visibility.Collapsed;
             ViewRequestsSection.Visibility = Visibility.Visible;
             ViewProfileSection.Visibility = Visibility.Collapsed;
         }
@@ -141,12 +221,14 @@ namespace PGHostelLocator
         private void NavProfile_Click(object sender, RoutedEventArgs e)
         {
             SetActiveNav(NavProfile);
+            OwnerWorkspaceScroll.Visibility = Visibility.Collapsed;
             ViewDashboardSection.Visibility = Visibility.Collapsed;
+            ViewMyPropertiesSection.Visibility = Visibility.Collapsed;
             ViewRequestsSection.Visibility = Visibility.Collapsed;
             ViewProfileSection.Visibility = Visibility.Visible;
         }
 
-        // --- FILTER HANDLERS ---
+        // --- DASHBOARD FILTER HANDLERS ---
         private void FilterControls_Changed(object sender, RoutedEventArgs e) => ApplyFiltersAndStats();
 
         private void CategoryFilter_Click(object sender, RoutedEventArgs e)
@@ -167,7 +249,6 @@ namespace PGHostelLocator
             else _selectedCategory = "ALL";
 
             ApplyFiltersAndStats();
-
         }
 
         private void StatusFilter_Click(object sender, RoutedEventArgs e)
@@ -210,6 +291,7 @@ namespace PGHostelLocator
                 DatabaseHelper.SaveProperty(modal.ResultProperty, ownerId, isUpdate: false);
                 _allProperties.Insert(0, modal.ResultProperty);
                 ApplyFiltersAndStats();
+                ApplyMyPropertiesSearch();
             }
         }
 
@@ -223,6 +305,7 @@ namespace PGHostelLocator
                     int ownerId = SessionManager.CurrentUserId > 0 ? SessionManager.CurrentUserId : 1;
                     DatabaseHelper.SaveProperty(prop, ownerId, isUpdate: true);
                     ApplyFiltersAndStats();
+                    ApplyMyPropertiesSearch();
                 }
             }
         }
@@ -237,6 +320,7 @@ namespace PGHostelLocator
                     DatabaseHelper.DeleteProperty(prop.PropertyId);
                     _allProperties.Remove(prop);
                     ApplyFiltersAndStats();
+                    ApplyMyPropertiesSearch();
                 }
             }
         }
@@ -281,11 +365,47 @@ namespace PGHostelLocator
             }
         }
 
+        private void BtnUploadOwnerPhoto_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new OpenFileDialog
+            {
+                Title = "Select Owner Profile Photo",
+                Filter = "Image Files (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png"
+            };
+
+            if (dlg.ShowDialog() == true)
+            {
+                string folder = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ProfilePhotos");
+                Directory.CreateDirectory(folder);
+                string destPath = Path.Combine(folder, $"owner_{SessionManager.CurrentUserId}_{Path.GetFileName(dlg.FileName)}");
+                File.Copy(dlg.FileName, destPath, overwrite: true);
+
+                _selectedOwnerImagePath = destPath;
+                ApplyOwnerAvatarImage(_selectedOwnerImagePath);
+            }
+        }
+
         private void BtnSaveProfile_Click(object sender, RoutedEventArgs e)
         {
-            TxtSidebarOwnerName.Text = TxtProfileName.Text.ToUpper();
-            TxtSidebarOwnerEmail.Text = TxtProfileEmail.Text;
-            MessageBox.Show("Profile updated successfully!", "Saved", MessageBoxButton.OK, MessageBoxImage.Information);
+            string name = TxtProfileName.Text.Trim();
+            string email = TxtProfileEmail.Text.Trim();
+            string phone = TxtProfilePhone.Text.Trim();
+
+            if (SessionManager.CurrentUserId > 0)
+            {
+                DatabaseHelper.UpdateOwnerProfile(SessionManager.CurrentUserId, name, email, phone, _selectedOwnerImagePath);
+            }
+
+            SessionManager.FullName = name;
+            SessionManager.Email = email;
+            SessionManager.Phone = phone;
+            SessionManager.ProfileImagePath = _selectedOwnerImagePath;
+
+            TxtSidebarOwnerName.Text = name.ToUpper();
+            TxtSidebarOwnerEmail.Text = email;
+            TxtOwnerCardName.Text = name;
+
+            MessageBox.Show("Owner profile & photo updated successfully!", "Saved", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnLogout_Click(object sender, RoutedEventArgs e)

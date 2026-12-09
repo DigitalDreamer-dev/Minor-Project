@@ -56,7 +56,7 @@ namespace PGHostelLocator
         {
             try
             {
-                ImgStudentAvatar.Source = new BitmapImage(new Uri(path));
+                StudentAvatarBrush.ImageSource = new BitmapImage(new Uri(path));
                 ImgStudentAvatar.Visibility = Visibility.Visible;
                 TxtProfileDefaultIcon.Visibility = Visibility.Collapsed;
             }

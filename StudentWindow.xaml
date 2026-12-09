@@ -437,9 +437,9 @@
             <Grid x:Name="ViewStudentProfileSection" Visibility="Collapsed">
                 <Grid.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#4F86F7" Offset="0"/>
-                        <GradientStop Color="#6366F1" Offset="0.55"/>
-                        <GradientStop Color="#9333EA" Offset="1"/>
+                        <GradientStop Color="#090D16" Offset="0"/>
+                        <GradientStop Color="#111827" Offset="0.55"/>
+                        <GradientStop Color="#0B192C" Offset="1"/>
                     </LinearGradientBrush>
                 </Grid.Background>
 
@@ -459,12 +459,13 @@
                         <!-- LEFT PANEL: AVATAR + PHOTO UPLOAD + DYNAMIC DETAILS -->
                         <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,24,0">
                             <Grid Width="136" Height="136" HorizontalAlignment="Center">
-                                <Border Width="132" Height="132" CornerRadius="66" Background="#D8E6FF" BorderBrush="White" BorderThickness="3" ClipToBounds="True">
-                                    <Grid>
-                                        <TextBlock x:Name="TxtProfileDefaultIcon" Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="58" Foreground="#0F172A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Image x:Name="ImgStudentAvatar" Stretch="UniformToFill" Visibility="Collapsed"/>
-                                    </Grid>
-                                </Border>
+                                <Ellipse Width="132" Height="132" Fill="#D8E6FF" Stroke="White" StrokeThickness="3"/>
+                                <TextBlock x:Name="TxtProfileDefaultIcon" Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="58" Foreground="#0F172A" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Ellipse x:Name="ImgStudentAvatar" Width="126" Height="126" Visibility="Collapsed">
+                                    <Ellipse.Fill>
+                                        <ImageBrush x:Name="StudentAvatarBrush" Stretch="UniformToFill"/>
+                                    </Ellipse.Fill>
+                                </Ellipse>
 
                                 <Button Width="38" Height="38" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="Hand" ToolTip="Upload Profile Photo" Click="BtnUploadProfilePhoto_Click">
                                     <Button.Template>
